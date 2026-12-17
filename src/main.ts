@@ -9,7 +9,11 @@ import { VistaBateria } from './kit/vistaBateria';
 import { manterTelaAcesa, telaAcesaDisponivel } from './telaAcesa';
 import { Gravador, compartilhar } from './gravacao/gravador';
 import * as spotify from './spotify/spotify';
-import { TelaMusica, type MusicaLista } from './musicas/telaMusica';
+import { TelaMusica, faixaSalva, type MusicaLista } from './musicas/telaMusica';
+import * as progresso from './progresso';
+import { planoDeHoje, type Bloco } from './hoje';
+import { gerarPerguntaResposta, gerarViradas, improvisoLivre } from './dados/gerador';
+import { Editor, listarMeus } from './meus/editor';
 import { chaveMusica, importarArquivo, listarImportadas, tablaturaDe } from './musicas/importadas';
 import musicasBase from './dados/musicas.json';
 
@@ -20,14 +24,23 @@ const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => Array.from(docu
 
 const prefs = carregarPreferencias();
 const CAT_MUSICAS: Categoria = { nome: 'Músicas', exercicios: [] };
+const CAT_HOJE: Categoria = { nome: 'Hoje', exercicios: [] };
+const CAT_CRIATIVIDADE: Categoria = { nome: 'Criatividade', exercicios: [gerarViradas(), gerarPerguntaResposta(), improvisoLivre()] };
+const CAT_MEUS: Categoria = { nome: 'Meus', exercicios: [] };
 let categorias: Categoria[] = [];
 function montarCategorias() {
-  // exercícios do app + tablaturas de música importadas + a aba Músicas (Spotify)
+  // Hoje + exercícios do app + criatividade + os seus + tablaturas importadas + a aba Músicas (Spotify)
   const importadas = listarImportadas().map((m) => ({ nome: m.nome, exercicios: m.exercicios }));
-  categorias = [...carregarCategorias(), ...importadas, CAT_MUSICAS];
+  CAT_MEUS.exercicios = listarMeus();
+  categorias = [CAT_HOJE, ...carregarCategorias(), CAT_CRIATIVIDADE, CAT_MEUS, ...importadas, CAT_MUSICAS];
 }
 montarCategorias();
-let categoriaAtual = categorias.find((c) => c.nome === prefs.categoria) ?? categorias[0];
+let categoriaAtual = categorias.find((c) => c.nome === prefs.categoria) ?? CAT_HOJE;
+
+function acharExercicio(id: string): Exercicio | undefined {
+  for (const c of categorias) for (const e of c.exercicios) if (e.id === id) return e;
+  return undefined;
+}
 
 function listaMusicas(): MusicaLista[] {
   const base = (musicasBase as MusicaLista[]).map((m) => ({ ...m, bpm: prefs.bpmMusica?.[chaveMusica(m.nome)] ?? m.bpm }));
@@ -108,7 +121,20 @@ function desenharLista() {
     desenharMusicas(lista);
     return;
   }
+  if (categoriaAtual === CAT_HOJE) {
+    desenharHoje(lista);
+    return;
+  }
+  const extras: HTMLElement[] = [];
+  if (categoriaAtual === CAT_MEUS) {
+    const novo = document.createElement('button');
+    novo.className = 'cartao cartao-importar entra';
+    novo.innerHTML = '<div><h2>Montar exercício</h2><p>Toque nas casas de uma grade para criar groove ou virada.</p></div><div class="cartao-bpm">+</div>';
+    novo.onclick = () => abrirEditor();
+    extras.push(novo);
+  }
   lista.replaceChildren(
+    ...extras,
     ...categoriaAtual.exercicios.map((e, i) => {
       const b = document.createElement('button');
       b.className = 'cartao entra';
@@ -126,6 +152,23 @@ function desenharLista() {
           return i;
         }),
       );
+      const rec = progresso.recorde(e.id);
+      if (rec) {
+        const t = document.createElement('span');
+        t.className = 'tag tag-recorde';
+        t.textContent = `Recorde ${rec} BPM`;
+        b.querySelector('div')!.append(t);
+      }
+      if (categoriaAtual === CAT_MEUS) {
+        const ed = document.createElement('span');
+        ed.className = 'tag tag-editar';
+        ed.textContent = 'Editar';
+        ed.onclick = (ev) => {
+          ev.stopPropagation();
+          abrirEditor(e);
+        };
+        b.querySelector('div')!.append(ed);
+      }
       b.onclick = () => abrirExercicio(e);
       return b;
     }),
@@ -148,12 +191,136 @@ function desenharMusicas(lista: HTMLElement) {
       b.querySelector('h2')!.textContent = m.nome;
       b.querySelector('p')!.textContent = m.artista;
       b.querySelector<HTMLElement>('.tag')!.hidden = !tablaturaDe(m.nome);
+      const treinada = progresso.treinadaEm(chaveMusica(m.nome));
+      if (treinada) {
+        const t = document.createElement('span');
+        t.className = 'tag tag-treinada';
+        t.textContent = treinada === progresso.diaLocal() ? '✓ Treinada hoje' : `Treinada ${progresso.formatarDia(treinada)}`;
+        b.querySelector('div')!.append(t);
+      }
       b.querySelector('.cartao-bpm')!.innerHTML = m.bpm ? `${m.bpm}<small>BPM</small>` : '<small>BPM ?</small>';
       b.onclick = () => abrirMusica(m);
       return b;
     }),
   );
   lista.scrollLeft = 0;
+}
+
+function barraProgresso(frac: number): HTMLElement {
+  const d = document.createElement('div');
+  d.className = 'barrinha';
+  const i = document.createElement('i');
+  i.style.width = `${Math.min(100, frac * 100)}%`;
+  d.append(i);
+  return d;
+}
+
+function desenharHoje(lista: HTMLElement) {
+  const plano = planoDeHoje();
+  const cards: HTMLElement[] = [];
+
+  // resumo: dias seguidos, semana, últimos 7 dias
+  const resumo = document.createElement('div');
+  resumo.className = 'cartao cartao-resumo entra';
+  const seguidos = progresso.diasSeguidos();
+  const semana = progresso.minutosSemana();
+  const meta = progresso.metaSemana();
+  resumo.innerHTML = `<div class="resumo-topo"><h2 class="serifa"></h2><p></p></div>
+    <div class="resumo-numeros"><div><b>${seguidos}</b><small>${seguidos === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
+    <div><b>${Math.round(semana)}<span>/${meta}</span></b><small>min na semana</small></div></div>
+    <div class="semana"></div>`;
+  resumo.querySelector('h2')!.textContent = plano.dia;
+  resumo.querySelector('p')!.textContent = plano.tema;
+  resumo.querySelector('.resumo-numeros')!.after(barraProgresso(semana / meta));
+  const dias = progresso.minutosPorDia(7);
+  const maior = Math.max(30, ...dias.map((d) => d.min));
+  resumo.querySelector('.semana')!.replaceChildren(
+    ...dias.map((d) => {
+      const col = document.createElement('div');
+      col.className = 'semana-dia' + (d.dia === progresso.diaLocal() ? ' hoje' : '');
+      const barra = document.createElement('i');
+      barra.style.height = `${Math.max(3, (d.min / maior) * 100)}%`;
+      const rot = document.createElement('small');
+      rot.textContent = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][new Date(d.dia + 'T12:00').getDay()];
+      col.title = `${Math.round(d.min)} min`;
+      col.append(barra, rot);
+      return col;
+    }),
+  );
+  cards.push(resumo);
+
+  if (!plano.blocos.length) {
+    const livre = document.createElement('div');
+    livre.className = 'cartao entra';
+    livre.innerHTML = '<div><h2>Dia livre</h2><p>Escolha qualquer categoria lá em cima, ou monte um exercício seu em <b>Meus</b>.</p></div>';
+    cards.push(livre);
+  }
+
+  plano.blocos.forEach((bl: Bloco, i) => {
+    const b = document.createElement('button');
+    b.className = 'cartao cartao-bloco entra';
+    b.style.animationDelay = `${(i + 1) * 60}ms`;
+    let feito = 0;
+    if (bl.exercicio) feito = progresso.minutosHoje(bl.exercicio);
+    else if (bl.musica && progresso.treinadaEm(chaveMusica(bl.musica)) === progresso.diaLocal()) feito = bl.minutos;
+    const ok = feito >= bl.minutos;
+    b.classList.toggle('feito', ok);
+    b.innerHTML = `<div><span class="bloco-num">${i + 1}</span><h2></h2><p></p></div>
+      <div class="bloco-base"><span class="bloco-min">${ok ? '✓ feito' : `${Math.floor(feito)} de ${bl.minutos} min`}</span></div>`;
+    b.querySelector('h2')!.textContent = bl.titulo;
+    b.querySelector('p')!.textContent = bl.detalhe;
+    b.querySelector('.bloco-base')!.append(barraProgresso(feito / bl.minutos));
+    b.onclick = () => {
+      if (bl.exercicio) {
+        const e = acharExercicio(bl.exercicio);
+        if (e) abrirExercicio(e);
+      } else if (bl.musica) {
+        const m = listaMusicas().find((x) => chaveMusica(x.nome) === chaveMusica(bl.musica!));
+        if (m) abrirMusica(m);
+      }
+    };
+    cards.push(b);
+  });
+
+  const recs = progresso.recordes().slice(0, 6);
+  if (recs.length) {
+    const r = document.createElement('div');
+    r.className = 'cartao cartao-recordes entra';
+    r.innerHTML = '<div><h2>Recordes</h2><ul></ul></div>';
+    r.querySelector('ul')!.replaceChildren(
+      ...recs.map((x) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span></span><b>${x.bpm}</b><small>${progresso.formatarDia(x.dia)}</small>`;
+        li.querySelector('span')!.textContent = acharExercicio(x.id)?.nome ?? x.id;
+        return li;
+      }),
+    );
+    cards.push(r);
+  }
+  lista.replaceChildren(...cards);
+  lista.scrollLeft = 0;
+}
+
+const editor = new Editor({
+  avisar: (t) => avisar(t),
+  voltar: () => {
+    $('#tela-editor').hidden = true;
+    $('#tela-lista').hidden = false;
+    montarCategorias();
+    desenharLista();
+  },
+  aoSalvar: (e) => {
+    montarCategorias();
+    categoriaAtual = CAT_MEUS;
+    $('#tela-editor').hidden = true;
+    abrirExercicio(e);
+  },
+});
+
+function abrirEditor(e?: Exercicio) {
+  editor.abrir(e);
+  $('#tela-lista').hidden = true;
+  $('#tela-editor').hidden = false;
 }
 
 const telaMusica = new TelaMusica({
@@ -201,6 +368,18 @@ $<HTMLInputElement>('#importar-arquivo').onchange = async (ev) => {
 // ---------------------------------------------------------------- treino
 
 function abrirExercicio(e: Exercicio) {
+  if (e.gerado) {
+    // sorteia de novo a cada vez que abre
+    const novo = e.gerado === 'viradas' ? gerarViradas() : gerarPerguntaResposta();
+    const i = CAT_CRIATIVIDADE.exercicios.findIndex((x) => x.id === e.id);
+    if (i >= 0) CAT_CRIATIVIDADE.exercicios[i] = novo;
+    e = novo;
+  }
+  if (e.ouvirBateria && !prefs.somExercicio.bateria) {
+    prefs.somExercicio.bateria = true;
+    salvarPreferencias(prefs);
+    avisar('Liguei o som da bateria para você ouvir a pergunta.');
+  }
   exercicio = e;
   compassos = prepararExercicio(e);
   tab.definir(compassos);
@@ -225,6 +404,7 @@ function abrirExercicio(e: Exercicio) {
 }
 
 function voltar() {
+  pararSeguir();
   parar();
   fecharGravacao();
   $('#tela-treino').hidden = true;
@@ -256,9 +436,125 @@ async function tocar() {
       return;
     }
   }
+  pararSeguir();
+  bpmAntesDeSubir = motor.opcoes.bpm;
+  inicioSessao = performance.now();
+  bpmMaior = motor.opcoes.bpm;
+  usouExemplo = exemploLigado;
   await motor.iniciar(compassos);
   manterTelaAcesa(true);
   atualizarControles();
+}
+
+// ---------------------------------------------------------------- sessão, recorde, subir BPM
+
+let inicioSessao = 0;
+let bpmMaior = 0;
+let usouExemplo = false;
+let bpmAntesDeSubir = 0;
+
+function fimDeSessao(id: string, nome: string, bpm: number) {
+  if (!inicioSessao) return;
+  const seg = (performance.now() - inicioSessao) / 1000;
+  inicioSessao = 0;
+  progresso.registrarSessao(id, nome, seg, bpm);
+  if (seg >= 20 && !usouExemplo) perguntarLimpo(id, bpm);
+}
+
+let recordeEmAberto: { id: string; bpm: number } | null = null;
+let tempoLimpo = 0;
+function perguntarLimpo(id: string, bpm: number) {
+  const rec = progresso.recorde(id);
+  recordeEmAberto = { id, bpm };
+  $('#limpo-texto').textContent = rec ? `${bpm} BPM · recorde ${rec}` : `${bpm} BPM`;
+  $('#limpo').hidden = false;
+  clearTimeout(tempoLimpo);
+  tempoLimpo = window.setTimeout(() => ($('#limpo').hidden = true), 9000);
+}
+$('#limpo-sim').onclick = () => {
+  $('#limpo').hidden = true;
+  if (!recordeEmAberto) return;
+  const novo = progresso.marcarLimpo(recordeEmAberto.id, recordeEmAberto.bpm);
+  avisar(novo ? `Recorde novo: ${recordeEmAberto.bpm} BPM!` : 'Anotado. Seu recorde continua maior.');
+  recordeEmAberto = null;
+};
+$('#limpo-nao').onclick = () => ($('#limpo').hidden = true);
+
+motor.aoCompasso = (indice) => {
+  if (!prefs.subirLigado || exemploLigado || indice === 0 || indice % prefs.subirCada !== 0) return;
+  motor.atualizar({ bpm: motor.opcoes.bpm + prefs.subirPasso });
+  bpmMaior = Math.max(bpmMaior, motor.opcoes.bpm);
+  requestAnimationFrame(atualizarControles);
+};
+
+// ---------------------------------------------------------------- tablatura junto com o Spotify
+
+let seguindo = false;
+let estadoSpotify: spotify.Estado | null = null;
+let timerSeguir = 0;
+
+async function lerSpotify() {
+  try {
+    estadoSpotify = await spotify.estado();
+  } catch (e) {
+    avisar((e as Error).message, 6000);
+    pararSeguir();
+  }
+}
+
+async function alternarSeguir() {
+  if (seguindo) {
+    pararSeguir();
+    spotify.pausar().catch(() => undefined);
+    return;
+  }
+  if (!exercicio?.sincronia) return;
+  const faixa = faixaSalva(exercicio.categoria);
+  if (!faixa) {
+    avisar('Abra essa música uma vez na aba Músicas para eu achar ela no Spotify.', 6000);
+    return;
+  }
+  parar();
+  try {
+    const e = await spotify.estado();
+    if (e.faixa?.id === faixa.id) {
+      if (!e.tocando) await spotify.continuar();
+    } else await spotify.tocar(faixa.uri, 0);
+  } catch (err) {
+    avisar((err as Error).message, 6000);
+    return;
+  }
+  seguindo = true;
+  inicioSessao = performance.now();
+  usouExemplo = true; // tocando com a música: não pergunta recorde
+  await lerSpotify();
+  clearInterval(timerSeguir);
+  timerSeguir = window.setInterval(lerSpotify, 1000);
+  manterTelaAcesa(true);
+  atualizarControles();
+}
+
+function pararSeguir() {
+  if (!seguindo) return;
+  seguindo = false;
+  clearInterval(timerSeguir);
+  estadoSpotify = null;
+  if (exercicio) fimDeSessao(exercicio.id, exercicio.nome, exercicio.bpm);
+  manterTelaAcesa(false);
+  atualizarControles();
+}
+
+/** posição da tablatura (em tempos) a partir do ponto em que o Spotify está */
+function tempoDoSpotify(): number | null {
+  const e = estadoSpotify;
+  const inicios = exercicio?.sincronia?.inicios;
+  if (!e || !inicios || inicios.length < 2) return null;
+  const s = (e.progressoMs + (e.tocando ? performance.now() - e.lidoEm : 0)) / 1000 - prefs.ajusteMs / 1000;
+  const dur = (k: number) => inicios[Math.min(k + 1, inicios.length - 1)] - inicios[Math.min(k, inicios.length - 2)];
+  if (s < inicios[0]) return ((s - inicios[0]) / dur(0)) * TEMPOS_POR_COMPASSO;
+  let k = 0;
+  while (k + 1 < inicios.length && inicios[k + 1] <= s) k++;
+  return (k + (s - inicios[k]) / dur(k)) * TEMPOS_POR_COMPASSO;
 }
 
 function parar() {
@@ -273,11 +569,17 @@ function mudarVista(v: Vista) {
 
 function ligarExemplo(ligar: boolean) {
   exemploLigado = ligar;
+  if (ligar) usouExemplo = true;
   aplicarSom();
   if (ligar) mudarVista('kit');
 }
 
 motor.aoParar = () => {
+  if (exercicio) fimDeSessao(exercicio.id, exercicio.nome, bpmMaior);
+  if (prefs.subirLigado && bpmAntesDeSubir && exercicio) {
+    // subindo sozinho: na próxima vez começa de novo do BPM de antes
+    motor.atualizar({ bpm: bpmAntesDeSubir });
+  }
   exemploLigado = false;
   aplicarSom();
   if (gravador.gravando) finalizarGravacao();
@@ -370,13 +672,24 @@ function mudarBpm(delta: number) {
   if (!exercicio) return;
   const bpm = Math.min(BPM_MAX, Math.max(BPM_MIN, motor.opcoes.bpm + delta));
   motor.atualizar({ bpm }); // durante o toque, vale a partir do próximo compasso
+  if (motor.tocando) bpmMaior = Math.max(bpmMaior, bpm);
   prefs.bpm[exercicio.id] = bpm;
   salvarPreferencias(prefs);
   atualizarControles();
 }
 
-const MODOS: ModoClique[] = ['todos', '2e4', 'some'];
-const NOMES_MODO: Record<ModoClique, string> = { todos: 'Todos', '2e4': '2 e 4', some: 'Some e volta' };
+const MODOS: ModoClique[] = ['todos', '2e4', 'some', 'diminui', 'desafio'];
+const NOMES_MODO: Record<ModoClique, string> = {
+  todos: 'Todos',
+  '2e4': '2 e 4',
+  some: 'Some e volta',
+  diminui: 'Some aos poucos',
+  desafio: 'Desafio',
+};
+const EXPLICA_MODO: Partial<Record<ModoClique, string>> = {
+  diminui: 'Some aos poucos: 2 compassos com todos os tempos, 2 só no 1 e no 3, 2 só no 1 e 2 sem nada.',
+  desafio: 'Desafio: 2 compassos de clique e depois só você. Grave (●) e me mande, que eu digo se você correu ou atrasou.',
+};
 
 function atualizarControles() {
   $('#bpm b').textContent = String(motor.opcoes.bpm);
@@ -406,6 +719,15 @@ function atualizarControles() {
   $('#some-com').textContent = String(prefs.someCom);
   $('#some-sem').textContent = String(prefs.someSem);
   $('#misturar').setAttribute('aria-checked', String(prefs.misturar));
+  $('#subir').setAttribute('aria-pressed', String(prefs.subirLigado));
+  $('#subir').classList.toggle('ativo', prefs.subirLigado);
+  $('#subir-passo').textContent = String(prefs.subirPasso);
+  $('#subir-cada').textContent = String(prefs.subirCada);
+  $('#meta-min').textContent = `${progresso.metaSemana()} min`;
+  const podeSeguir = !!exercicio?.sincronia && spotify.conectado();
+  $('#seguir').hidden = !podeSeguir;
+  $('#seguir').classList.toggle('ativo', seguindo);
+  $('#seguir').textContent = seguindo ? 'Parar Spotify' : 'Tocar com Spotify';
 }
 
 // ---------------------------------------------------------------- quadro a quadro
@@ -417,6 +739,18 @@ function quadro() {
   requestAnimationFrame(quadro);
   if ($('#tela-treino').hidden) return;
 
+  if (seguindo) {
+    const t = tempoDoSpotify();
+    const tempoS = t ?? -0.6;
+    if (vista === 'tab') tab.desenhar({ tempo: tempoS, tocando: t !== null });
+    else kit.desenhar(tempoS, exercicio?.bpm ?? 0, t !== null);
+    const st = t === null ? 'Spotify' : t < 0 ? 'Spotify · entrando' : `Spotify · compasso ${Math.floor(t / TEMPOS_POR_COMPASSO) + 1}`;
+    if (st !== ultimoStatus) {
+      ultimoStatus = st;
+      $('#status').textContent = st;
+    }
+    return;
+  }
   const pos = motor.posicao(prefs.ajusteMs);
   const tempo = pos ? pos.tempo : -0.6;
   if (vista === 'tab') tab.desenhar({ tempo, tocando: !!pos });
@@ -469,6 +803,30 @@ $('#descartar').onclick = () => {
   $<HTMLDialogElement>('#gravacao').close();
 };
 $('#tocar').onclick = () => (motor.tocando ? parar() : tocar());
+$('#seguir').onclick = () => alternarSeguir();
+$('#subir').onclick = () => {
+  prefs.subirLigado = !prefs.subirLigado;
+  salvarPreferencias(prefs);
+  if (prefs.subirLigado) avisar(`Subindo +${prefs.subirPasso} BPM a cada ${prefs.subirCada} compassos. Ao parar, volta para o BPM de antes.`, 5000);
+  atualizarControles();
+};
+$$('[data-subir]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      const [qual, d] = b.dataset.subir!.split(':');
+      if (qual === 'passo') prefs.subirPasso = Math.max(1, Math.min(10, prefs.subirPasso + Number(d)));
+      else prefs.subirCada = Math.max(1, Math.min(16, prefs.subirCada + Number(d)));
+      salvarPreferencias(prefs);
+      atualizarControles();
+    }),
+);
+$$('[data-meta]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      progresso.definirMeta(progresso.metaSemana() + Number(b.dataset.meta));
+      atualizarControles();
+    }),
+);
 $('#exemplo').onclick = () => {
   ligarExemplo(!exemploLigado);
   if (!motor.tocando && exemploLigado) tocar();
@@ -496,6 +854,8 @@ $$('.botao-bpm').forEach((b) => (b.onclick = () => mudarBpm(Number(b.dataset.bpm
 $('#modo').onclick = () => {
   prefs.modo = MODOS[(MODOS.indexOf(prefs.modo) + 1) % MODOS.length];
   motor.atualizar({ modo: prefs.modo });
+  const explica = EXPLICA_MODO[prefs.modo];
+  if (explica) avisar(explica, 6000);
   salvarPreferencias(prefs);
   atualizarControles();
 };
@@ -545,12 +905,14 @@ $('#misturar').onclick = () => {
 
 // app foi para o fundo (ligação, troca de app): para, para não voltar fora de tempo
 document.addEventListener('visibilitychange', () => {
+  // seguindo o Spotify, a música continua tocando: só o metrônomo do app para
   if (document.visibilityState === 'hidden') parar();
 });
 
 // teclado no PC: espaço toca/para, setas mudam o BPM
 document.addEventListener('keydown', (e) => {
   if ($('#tela-treino').hidden || dialogo.open) return;
+  if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) return;
   if (e.code === 'Space') { e.preventDefault(); $('#tocar').click(); }
   if (e.code === 'ArrowUp') mudarBpm(1);
   if (e.code === 'ArrowDown') mudarBpm(-1);
@@ -560,6 +922,9 @@ document.addEventListener('keydown', (e) => {
 (window as unknown as { bateria: unknown }).bateria = {
   motor,
   kit,
+  progresso,
+  abrirExercicio,
+  acharExercicio,
   get arquivosGravados() {
     return arquivosGravados;
   },

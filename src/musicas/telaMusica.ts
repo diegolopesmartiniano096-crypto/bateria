@@ -3,6 +3,7 @@
 import * as spotify from '../spotify/spotify';
 import type { Exercicio } from '../dados/tipos';
 import { chaveMusica, tablaturaDe } from './importadas';
+import * as progresso from '../progresso';
 
 export interface MusicaLista {
   nome: string;
@@ -19,6 +20,11 @@ interface Opcoes {
 const CHAVE_FAIXAS = 'bateria.spotify.faixas.v1';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
+
+/** faixa do Spotify já achada para esta música (para a tablatura sincronizada) */
+export function faixaSalva(nome: string): spotify.Faixa | null {
+  return faixasSalvas()[chaveMusica(nome)] ?? null;
+}
 
 function faixasSalvas(): Record<string, spotify.Faixa> {
   try {
@@ -64,6 +70,14 @@ export class TelaMusica {
       if (this.repetir) this.irPara(this.trechoA);
       this.desenhar();
     };
+    $('#mus-treinada').onclick = () => {
+      if (!this.musica) return;
+      progresso.alternarTreinadaHoje(chaveMusica(this.musica.nome));
+      this.desenharTreino();
+    };
+    $<HTMLTextAreaElement>('#mus-notas').oninput = (e) => {
+      if (this.musica) progresso.salvarAnotacao(chaveMusica(this.musica.nome), (e.target as HTMLTextAreaElement).value);
+    };
     $('#mus-barra').onclick = (e) => {
       if (!this.faixa) return;
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -88,6 +102,8 @@ export class TelaMusica {
     $('#musica-artista').textContent = m.artista;
     $('#musica-bpm b').textContent = m.bpm ? String(m.bpm) : '—';
     this.desenharTablaturas();
+    this.desenharTreino();
+    $<HTMLTextAreaElement>('#mus-notas').value = progresso.anotacao(chaveMusica(m.nome));
     this.desenhar();
     if (spotify.conectado()) {
       await this.acharFaixa();
@@ -100,6 +116,16 @@ export class TelaMusica {
   fechar() {
     clearInterval(this.timer);
     this.timer = 0;
+  }
+
+  private desenharTreino() {
+    if (!this.musica) return;
+    const dia = progresso.treinadaEm(chaveMusica(this.musica.nome));
+    const hoje = dia === progresso.diaLocal();
+    const b = $('#mus-treinada');
+    b.classList.toggle('ativo', hoje);
+    b.setAttribute('aria-pressed', String(hoje));
+    b.textContent = hoje ? '✓ Treinada hoje' : dia ? `Treinei hoje (última: ${progresso.formatarDia(dia)})` : 'Treinei hoje';
   }
 
   private desenharTablaturas() {

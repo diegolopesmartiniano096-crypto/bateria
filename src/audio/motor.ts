@@ -4,7 +4,12 @@
 import { TEMPOS_POR_COMPASSO, type CompassoPronto } from '../dados/tipos';
 import { Sons } from './sons';
 
-export type ModoClique = 'todos' | '2e4' | 'some';
+/**
+ * todos · 2e4 · some (some e volta) ·
+ * diminui (some aos poucos: todos → 1 e 3 → só o 1 → nada, 2 compassos cada) ·
+ * desafio (2 compassos de clique e depois só você)
+ */
+export type ModoClique = 'todos' | '2e4' | 'some' | 'diminui' | 'desafio';
 
 export interface OpcoesMotor {
   bpm: number;
@@ -74,6 +79,8 @@ export class Motor {
   opcoes: OpcoesMotor;
   tocando = false;
   aoParar: (() => void) | null = null;
+  /** chamado antes de agendar cada compasso do exercício (dá para mudar o BPM aqui) */
+  aoCompasso: ((indice: number) => void) | null = null;
   /** saída extra que recebe um clique em TODOS os tempos (para alinhar gravações) */
   referencia: AudioNode | null = null;
   /** todos os compassos agendados desde o início (a agenda normal é podada) */
@@ -187,17 +194,36 @@ export class Motor {
     this.sons = null;
   }
 
-  /** O clique do compasso `indice` está em silêncio no modo "some e volta"? */
+  /** Em quais tempos do compasso `indice` o metrônomo toca. */
+  temposDoClique(indice: number): number[] {
+    const todos = [0, 1, 2, 3];
+    if (indice < 0) return todos;
+    switch (this.opcoes.modo) {
+      case '2e4':
+        return [1, 3];
+      case 'some': {
+        const ciclo = this.opcoes.someCom + this.opcoes.someSem;
+        return ciclo > 0 && indice % ciclo >= this.opcoes.someCom ? [] : todos;
+      }
+      case 'diminui':
+        return [todos, [0, 2], [0], []][Math.floor(indice / 2) % 4];
+      case 'desafio':
+        return indice < 2 ? todos : [];
+      default:
+        return todos;
+    }
+  }
+
+  /** O compasso `indice` está sem clique nenhum? */
   cliqueSilencioso(indice: number): boolean {
-    if (this.opcoes.modo !== 'some' || indice < 0) return false;
-    const ciclo = this.opcoes.someCom + this.opcoes.someSem;
-    return ciclo > 0 && indice % ciclo >= this.opcoes.someCom;
+    return indice >= 0 && this.temposDoClique(indice).length === 0;
   }
 
   private agendar() {
     const ctx = this.ctx;
     if (!ctx || !this.tocando) return;
     while (this.proximoInicio < ctx.currentTime + ANTECEDENCIA) {
+      if (this.proximoIndice >= 0) this.aoCompasso?.(this.proximoIndice);
       this.agendarCompasso(this.proximoInicio, this.proximoIndice);
       const spt = 60 / (this.opcoes.bpm * this.opcoes.fator);
       const c = { inicio: this.proximoInicio, segPorTempo: spt, indice: this.proximoIndice };
@@ -219,11 +245,8 @@ export class Motor {
     // clique (sempre agendado; a saída liga/desliga o som)
     if (indice < 0) {
       for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) sons.clique(inicio + t * spt, t === 0, this.busContagem);
-    } else if (!this.cliqueSilencioso(indice)) {
-      for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) {
-        if (modo === '2e4' && t % 2 === 0) continue;
-        sons.clique(inicio + t * spt, t === 0 && modo !== '2e4', this.busClique);
-      }
+    } else {
+      for (const t of this.temposDoClique(indice)) sons.clique(inicio + t * spt, t === 0 && modo !== '2e4', this.busClique);
     }
 
     // referência da gravação: clique em todos os tempos, sem exceção (vai só para o arquivo)

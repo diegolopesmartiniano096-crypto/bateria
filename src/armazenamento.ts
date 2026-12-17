@@ -21,6 +21,10 @@ export interface Preferencias {
   /** BPM das músicas, quando a tablatura gerada traz um BPM medido */
   bpmMusica?: Record<string, number>;
   categoria: string | null;
+  /** subir o BPM sozinho durante o exercício */
+  subirLigado: boolean;
+  subirPasso: number;
+  subirCada: number;
 }
 
 const CHAVE = 'bateria.preferencias.v1';
@@ -35,6 +39,9 @@ const PADRAO: Preferencias = {
   somExemplo: { metronomo: true, bateria: true },
   bpm: {},
   categoria: null,
+  subirLigado: false,
+  subirPasso: 2,
+  subirCada: 4,
 };
 
 export function carregarPreferencias(): Preferencias {

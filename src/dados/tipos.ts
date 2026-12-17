@@ -26,6 +26,12 @@ export interface Exercicio {
   bpm: number;
   descricao?: string;
   compassos: Compasso[];
+  /** liga o som da bateria ao abrir (ex.: pergunta e resposta) */
+  ouvirBateria?: boolean;
+  /** tablatura de música: início de cada compasso, em segundos, no áudio original */
+  sincronia?: { inicios: number[] };
+  /** gerado na hora (viradas sorteadas, pergunta e resposta) */
+  gerado?: 'viradas' | 'pergunta';
 }
 
 export interface ArquivoExercicios {

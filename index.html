@@ -67,8 +67,38 @@
             </div>
           </div>
           <div id="musica-tabs" class="musica-tabs"></div>
+          <div class="mus-treino">
+            <button id="mus-treinada" class="botao botao-secundario" aria-pressed="false">Treinei hoje</button>
+            <textarea id="mus-notas" class="campo mus-notas" rows="2" placeholder="Anotações: o que ainda pega, em que minuto…"></textarea>
+          </div>
           <button id="mus-conectar" class="botao botao-secundario mus-conectar">Conectar Spotify</button>
         </div>
+      </div>
+    </main>
+
+    <!-- Montar exercício -->
+    <main id="tela-editor" class="tela" hidden>
+      <header class="barra barra-topo">
+        <button id="editor-voltar" class="botao botao-icone" aria-label="Voltar"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <input id="editor-nome" class="campo editor-nome" placeholder="Nome do exercício" maxlength="40" autocomplete="off" />
+        <div class="bpm" role="group" aria-label="Andamento">
+          <button class="botao botao-bpm" data-editor-bpm="-5">−5</button>
+          <output id="editor-bpm" class="bpm-valor"><b>70</b><small>BPM</small></output>
+          <button class="botao botao-bpm" data-editor-bpm="5">+5</button>
+        </div>
+        <button id="editor-salvar" class="botao botao-principal editor-salvar">Salvar e tocar</button>
+      </header>
+      <div class="editor-corpo">
+        <div class="editor-barra">
+          <span class="editor-rotulo">Compasso</span>
+          <div id="editor-compassos" class="editor-compassos"></div>
+          <button id="editor-mais" class="botao pilula" aria-label="Adicionar compasso">+ compasso</button>
+          <button id="editor-menos" class="botao pilula" aria-label="Remover este compasso">− este</button>
+          <button id="editor-limpar" class="botao pilula">Limpar</button>
+          <button id="editor-apagar" class="botao pilula perigo" hidden>Apagar exercício</button>
+          <span class="editor-dica">Toque: normal → <b>forte</b> → (caixa: ghost) → vazio</span>
+        </div>
+        <div id="editor-grade" class="editor-grade"></div>
       </div>
     </main>
 
@@ -91,6 +121,9 @@
           <button class="botao botao-bpm" data-bpm="1">+1</button>
           <button class="botao botao-bpm" data-bpm="5">+5</button>
         </div>
+        <button id="subir" class="botao botao-icone botao-subir" aria-label="Subir o BPM sozinho" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8h5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <button id="modo-gravar" class="botao botao-icone botao-rec" aria-label="Gravar meu treino" aria-pressed="false">
           <span class="ponto-rec" aria-hidden="true"></span>
         </button>
@@ -123,6 +156,7 @@
           <span class="icone-tocar" aria-hidden="true"></span><span class="rotulo">Tocar</span>
         </button>
         <button id="exemplo" class="botao botao-secundario">Ouvir exemplo</button>
+        <button id="seguir" class="botao botao-secundario botao-seguir" hidden>Tocar com Spotify</button>
         <button id="modo" class="botao botao-secundario botao-modo" aria-label="Modo do clique">
           <small>Clique</small><span>Todos</span>
         </button>
@@ -180,6 +214,35 @@
           <button type="button" id="misturar" class="botao interruptor" role="switch" aria-checked="false"><span></span></button>
         </div>
 
+        <div class="ajuste">
+          <div class="ajuste-texto">
+            <strong>Subir o BPM sozinho</strong>
+            <span>Com o botão ↗ ligado: sobe tantos BPM a cada tantos compassos.</span>
+          </div>
+          <div class="passo">
+            <span class="mais">+</span>
+            <button type="button" class="botao" data-subir="passo:-1">−</button>
+            <output id="subir-passo">2</output>
+            <button type="button" class="botao" data-subir="passo:1">+</button>
+            <span class="mais">a cada</span>
+            <button type="button" class="botao" data-subir="cada:-1">−</button>
+            <output id="subir-cada">4</output>
+            <button type="button" class="botao" data-subir="cada:1">+</button>
+          </div>
+        </div>
+
+        <div class="ajuste">
+          <div class="ajuste-texto">
+            <strong>Meta da semana</strong>
+            <span>Minutos de treino de segunda a domingo.</span>
+          </div>
+          <div class="passo">
+            <button type="button" class="botao" data-meta="-15">−15</button>
+            <output id="meta-min">120 min</output>
+            <button type="button" class="botao" data-meta="15">+15</button>
+          </div>
+        </div>
+
         <div class="ajuste ajuste-coluna">
           <div class="ajuste-texto">
             <strong>Spotify</strong>
@@ -221,6 +284,11 @@
     </dialog>
 
     <div id="aviso" class="aviso-flutuante" role="status" hidden></div>
+    <div id="limpo" class="aviso-flutuante aviso-acao" hidden>
+      <span id="limpo-texto"></span>
+      <button id="limpo-sim" class="botao botao-principal">Toquei limpo</button>
+      <button id="limpo-nao" class="botao" aria-label="Fechar">×</button>
+    </div>
 
     <div class="girar" aria-hidden="true">
       <div class="girar-icone"></div>

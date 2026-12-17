@@ -143,7 +143,11 @@ html, body {
 }
 .marca { margin: 0; font-size: 46px; font-weight: 400; line-height: 1; }
 .categorias {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -153,6 +157,7 @@ html, body {
 .categoria {
   font-size: 19px;
   white-space: nowrap;
+  flex-shrink: 0;
   background: transparent;
   border-color: transparent;
   color: var(--cinza);
@@ -315,7 +320,9 @@ html, body {
 @media (max-height: 430px) {
   :root { --toque: 54px; }
   .barra-topo { min-height: 58px; }
-  #nome-exercicio, #musica-nome { font-size: 27px; }
+  #nome-exercicio, #musica-nome { font-size: 25px; }
+  .titulo-treino { flex-direction: column; align-items: flex-start; gap: 0; }
+  .titulo-treino .status { font-size: 14px; margin-left: 6px; }
   .bpm-valor b { font-size: 34px; }
   .botao { font-size: 16px; padding: 0 14px; }
   .botao-bpm { min-width: 48px; padding: 0 8px; }
@@ -428,3 +435,85 @@ html, body {
 .cartao-musica .tag[hidden] { display: none; }
 .lista-topo .abre-ajustes { margin-left: auto; flex-shrink: 0; }
 .link-ajustes { font: inherit; font-weight: 700; color: var(--azul); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- tags nos cartões ---------- */
+.cartao .tag { display: inline-block; margin: 10px 6px 0 0; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(77, 135, 253, 0.2); border: 1px solid var(--azul); }
+.cartao .tag-recorde { background: rgba(255, 196, 61, 0.14); border-color: #ffc43d; color: #ffd774; }
+.cartao .tag-treinada { background: rgba(52, 211, 153, 0.14); border-color: #34d399; color: #8ff0c8; }
+.cartao .tag-editar { background: transparent; border-color: var(--linha); color: var(--texto); padding: 6px 14px; }
+
+/* ---------- Hoje ---------- */
+.barrinha { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.barrinha i { display: block; height: 100%; border-radius: 6px; background: var(--azul); box-shadow: 0 0 10px var(--azul); }
+.cartao-resumo { cursor: default; flex-basis: min(340px, 48vw); gap: 8px; }
+.cartao-resumo:active { transform: none; border-color: var(--linha); }
+.resumo-topo h2 { font-weight: 400; font-style: italic; font-size: 34px; }
+.resumo-topo p { margin-top: 2px; }
+.resumo-numeros { display: flex; gap: 22px; }
+.resumo-numeros b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.resumo-numeros b span { font-size: 16px; color: var(--cinza); font-weight: 600; }
+.resumo-numeros small { color: var(--cinza); font-size: 13px; }
+.semana { display: flex; gap: 6px; align-items: flex-end; height: 46px; }
+.semana-dia { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+.semana-dia i { width: 100%; border-radius: 4px; background: rgba(77, 135, 253, 0.45); }
+.semana-dia.hoje i { background: var(--azul); box-shadow: 0 0 10px var(--azul); }
+.semana-dia small { font-size: 11px; color: var(--cinza); }
+.cartao-bloco h2 { font-size: 23px; }
+.bloco-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; margin-bottom: 8px; font-size: 14px; font-weight: 800; border: 1.5px solid var(--azul); color: #fff; }
+.bloco-base { display: flex; flex-direction: column; gap: 8px; }
+.bloco-min { font-size: 15px; font-weight: 700; color: var(--cinza); }
+.cartao-bloco.feito { border-color: rgba(52, 211, 153, 0.5); }
+.cartao-bloco.feito .bloco-num { background: #34d399; border-color: #34d399; color: #04130d; }
+.cartao-bloco.feito .bloco-min { color: #8ff0c8; }
+.cartao-bloco.feito .barrinha i { background: #34d399; box-shadow: 0 0 10px #34d399; }
+.cartao-recordes { cursor: default; }
+.cartao-recordes ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cartao-recordes li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.cartao-recordes li span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cartao-recordes li b { color: #ffd774; font-size: 17px; }
+.cartao-recordes li small { color: var(--cinza); font-size: 12px; }
+
+/* ---------- treino: subir BPM, Spotify, toquei limpo ---------- */
+.botao-subir[aria-pressed='true'] { border-color: #34d399; color: #8ff0c8; background: rgba(52, 211, 153, 0.12); }
+.botao-seguir.ativo { border-color: #1ed760; color: #fff; background: rgba(30, 215, 96, 0.16); }
+.aviso-acao { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; pointer-events: auto; }
+.aviso-acao[hidden] { display: none; }
+.aviso-acao .botao { min-height: 44px; }
+.aviso-acao #limpo-nao { min-width: 44px; padding: 0; font-size: 22px; }
+#limpo-texto { font-weight: 700; white-space: nowrap; }
+
+/* ---------- música: treinada e anotações ---------- */
+.mus-treino { display: flex; gap: 8px; align-items: stretch; }
+.mus-treino .botao { min-height: 48px; font-size: 15px; white-space: nowrap; }
+#mus-treinada.ativo { border-color: #34d399; color: #8ff0c8; background: rgba(52, 211, 153, 0.12); }
+.mus-notas { flex: 1; min-height: 48px; padding: 10px 12px; font-size: 15px; resize: none; line-height: 1.3; }
+
+/* ---------- editor ---------- */
+.editor-nome { flex: 1; min-width: 0; max-width: 320px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 24px; }
+.editor-salvar { min-height: 50px; padding: 0 18px; }
+.editor-corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 6px 6px; }
+.editor-barra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.editor-barra .pilula { min-height: 36px; border: 1px solid var(--linha); color: var(--texto); }
+.editor-barra .pilula.ativo { border-color: var(--azul); }
+.editor-barra .perigo { border-color: rgba(255, 77, 94, 0.5); color: #ff8b96; }
+.editor-rotulo { color: var(--cinza); font-size: 14px; }
+.editor-compassos { display: flex; gap: 4px; }
+.editor-compassos .pilula { min-width: 36px; padding: 0; }
+.editor-dica { margin-left: auto; color: var(--cinza); font-size: 13px; }
+.editor-grade { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.eg-linha { display: grid; grid-template-columns: 104px repeat(16, 1fr); gap: 3px; align-items: center; flex: 1; min-height: 26px; }
+.eg-cabecalho { flex: 0 0 auto; min-height: 18px; font-size: 12px; color: var(--cinza); text-align: center; }
+.eg-cabecalho .forte { color: #fff; font-weight: 800; }
+.eg-nome { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.eg-nome i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.eg-casa { height: 100%; min-height: 26px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: #04040a; font: 800 16px Inter, sans-serif; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.eg-casa.inicio-tempo { background: rgba(255, 255, 255, 0.09); }
+.eg-casa[data-estado='normal'] { background: color-mix(in srgb, var(--cor) 60%, transparent); }
+.eg-casa[data-estado='acento'] { background: var(--cor); box-shadow: 0 0 10px var(--cor); }
+.eg-casa[data-estado='ghost'] { background: transparent; box-shadow: inset 0 0 0 2px var(--cor); }
+@media (max-height: 430px) {
+  .eg-linha, .eg-casa { min-height: 20px; }
+  .eg-nome { font-size: 12px; }
+  .editor-corpo { gap: 5px; }
+  .editor-grade { gap: 2px; }
+}

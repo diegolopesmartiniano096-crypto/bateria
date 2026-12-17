@@ -1,0 +1,129 @@
+{
+  "categoria": "Ritmos",
+  "ordem": 6,
+  "exercicios": [
+    {
+      "id": "shuffle",
+      "nome": "Shuffle",
+      "bpm": 80,
+      "descricao": "Chimbal em tercina sem a nota do meio: tá-ca, tá-ca.",
+      "compassos": [
+        {
+          "grade": [3, 3, 3, 3],
+          "notas": {
+            "chimbal": "x - x | x - x | x - x | x - x",
+            "caixa":   "- - - | O - - | - - - | O - -",
+            "bumbo":   "o - - | - - - | o - o | - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-time",
+      "nome": "Half-time",
+      "bpm": 80,
+      "descricao": "Caixa só no 3: o groove parece andar na metade da velocidade.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | - - - - | O - - - | - - - -",
+            "bumbo":   "o - - - | - - o - | - - - - | - - - o"
+          }
+        }
+      ]
+    },
+    {
+      "id": "funk-16",
+      "nome": "Funk em semicolcheias",
+      "bpm": 72,
+      "descricao": "Chimbal em semicolcheias com uma mão, ghost notes na caixa.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x x x x | x x x x | x x x x | x x x x",
+            "caixa":   "- - - - | O - - g | - g - - | O - - g",
+            "bumbo":   "o - - o | - - o - | - - o - | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "samba",
+      "nome": "Samba",
+      "bpm": 70,
+      "descricao": "Bumbo no 1 e no \"a\" de cada tempo (como o surdo); caixa no teleco-teco; pé esquerdo no \"+\".",
+      "compassos": [
+        {
+          "notas": {
+            "caixa":     "o - - o | - - o - | - o - - | o - o -",
+            "bumbo":     "o - - o | o - - o | o - - o | o - - o",
+            "chimbalPe": "- - x - | - - x - | - - x - | - - x -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bossa-nova",
+      "nome": "Bossa nova",
+      "bpm": 70,
+      "descricao": "Ride em colcheias, caixa leve fazendo a clave, bumbo no 1 e no \"a\", pé esquerdo no 2 e no 4.",
+      "compassos": [
+        {
+          "notas": {
+            "ride":      "x - x - | x - x - | x - x - | x - x -",
+            "caixa":     "o - - o | - - o - | - - o - | - o - -",
+            "bumbo":     "o - - o | o - - o | o - - o | o - - o",
+            "chimbalPe": "- - - - | x - - - | - - - - | x - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "baiao",
+      "nome": "Baião",
+      "bpm": 80,
+      "descricao": "Bumbo no 1 e no \"a\" do 1, como a zabumba; caixa no 2 e no 4.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - o | - - - - | o - - o | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reggae",
+      "nome": "Reggae (one drop)",
+      "bpm": 70,
+      "descricao": "Nada no 1: bumbo e caixa juntos só no 3.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | - - - - | O - - - | - - - -",
+            "bumbo":   "- - - - | - - - - | o - - - | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seis-por-oito",
+      "nome": "6/8",
+      "bpm": 60,
+      "descricao": "Dois compassos de 6/8 escritos juntos: conte 1-2-3-4-5-6, caixa no 4.",
+      "compassos": [
+        {
+          "grade": [3, 3, 3, 3],
+          "notas": {
+            "chimbal": "x x x | x x x | x x x | x x x",
+            "caixa":   "- - - | O - - | - - - | O - -",
+            "bumbo":   "o - - | - - - | o - o | - - -"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -163,7 +163,7 @@ def transcrever(audio: np.ndarray, separar: bool):
                 pont += forca['medio'][i]
         if pont > melhor:
             melhor, fase = pont, f
-    return bpm, batidas, notas, fase * 4
+    return bpm, grade_t, notas, fase * 4
 
 
 def montar_compassos(notas: dict, inicio: int) -> list[dict]:
@@ -175,8 +175,8 @@ def montar_compassos(notas: dict, inicio: int) -> list[dict]:
             trecho = [t or '-' for t in lista[a : a + 16]]
             if any(t != '-' for t in trecho):
                 c[peca] = ' | '.join(' '.join(trecho[k : k + 4]) for k in range(0, 16, 4))
-        if c:
-            compassos.append({'notas': c})
+        # compasso vazio fica (pausa na música): a sincronia com o Spotify conta todos
+        compassos.append({'notas': c})
     return compassos
 
 
@@ -200,17 +200,25 @@ def main():
 
     caminho = Path(a.audio)
     audio = carregar(caminho, a.inicio, a.fim)
-    bpm, batidas, notas, inicio = transcrever(audio, not a.sem_separar)
+    bpm, grade_t, notas, inicio = transcrever(audio, not a.sem_separar)
     compassos = montar_compassos(notas, inicio)
-    if not compassos:
+    # início de cada compasso no áudio original (segundos), para seguir o Spotify
+    desloc = a.inicio or 0.0
+    inicios = [round(float(grade_t[k]) + desloc, 3) for k in range(inicio, len(grade_t) - 15, 16)]
+    # e o começo do compasso seguinte ao último, para saber a duração dele
+    if inicios:
+        fim = inicio + 16 * len(inicios)
+        inicios.append(round(float(grade_t[fim]) + desloc, 3) if fim < len(grade_t) else round(inicios[-1] + (inicios[-1] - inicios[-2] if len(inicios) > 1 else 2.0), 3))
+    if not any(c['notas'] for c in compassos):
         sys.exit('Não achei notas de bateria.')
     bpm_int = int(round(bpm))
 
-    contagem = Counter(assinatura(c) for c in compassos)
+    contagem = Counter(assinatura(c) for c in compassos if c['notas'])
     exercicios = [{
         'id': 'inteira', 'nome': 'Música inteira', 'bpm': bpm_int,
         'descricao': f'{len(compassos)} compassos transcritos do áudio (aproximado).',
         'compassos': compassos,
+        'sincronia': {'inicios': inicios},
     }]
     for k, (sig, qtd) in enumerate(contagem.most_common(3)):
         if qtd < 3:
