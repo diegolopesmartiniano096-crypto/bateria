@@ -1,0 +1,54 @@
+{
+  "categoria": "Pé esquerdo",
+  "ordem": 3,
+  "exercicios": [
+    {
+      "id": "pe-esquerdo-a",
+      "nome": "Pé esquerdo no 2 e no 4",
+      "bpm": 60,
+      "descricao": "Conduzindo no ride, chimbal com o pé junto com a caixa.",
+      "compassos": [
+        {
+          "notas": {
+            "ride":      "x - x - | x - x - | x - x - | x - x -",
+            "caixa":     "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":     "o - - - | - - - - | o - - - | - - - -",
+            "chimbalPe": "- - - - | x - - - | - - - - | x - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pe-esquerdo-b",
+      "nome": "Pé esquerdo nos quatro tempos",
+      "bpm": 60,
+      "descricao": "Conduzindo no ride, chimbal com o pé em todos os tempos.",
+      "compassos": [
+        {
+          "notas": {
+            "ride":      "x - x - | x - x - | x - x - | x - x -",
+            "caixa":     "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":     "o - - - | - - - - | o - - - | - - - -",
+            "chimbalPe": "x - - - | x - - - | x - - - | x - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pe-esquerdo-c",
+      "nome": "Pé esquerdo só no \"+\"",
+      "bpm": 60,
+      "descricao": "Conduzindo no ride, chimbal com o pé no contratempo.",
+      "compassos": [
+        {
+          "notas": {
+            "ride":      "x - x - | x - x - | x - x - | x - x -",
+            "caixa":     "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":     "o - - - | - - - - | o - - - | - - - -",
+            "chimbalPe": "- - x - | - - x - | - - x - | - - x -"
+          }
+        }
+      ]
+    }
+  ]
+}

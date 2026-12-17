@@ -1,0 +1,48 @@
+{
+  "categoria": "Mãos",
+  "ordem": 4,
+  "exercicios": [
+    {
+      "id": "toque-simples",
+      "nome": "Toque simples",
+      "bpm": 60,
+      "descricao": "D E D E em semicolcheias, mesma altura nas duas mãos.",
+      "compassos": [
+        {
+          "notas": {
+            "caixa": "o o o o | o o o o | o o o o | o o o o"
+          },
+          "maos": "D E D E | D E D E | D E D E | D E D E"
+        }
+      ]
+    },
+    {
+      "id": "toque-duplo",
+      "nome": "Toque duplo",
+      "bpm": 60,
+      "descricao": "D D E E: a segunda nota igual à primeira.",
+      "compassos": [
+        {
+          "notas": {
+            "caixa": "o o o o | o o o o | o o o o | o o o o"
+          },
+          "maos": "D D E E | D D E E | D D E E | D D E E"
+        }
+      ]
+    },
+    {
+      "id": "paradiddle",
+      "nome": "Paradiddle",
+      "bpm": 60,
+      "descricao": "D E D D  E D E E",
+      "compassos": [
+        {
+          "notas": {
+            "caixa": "o o o o | o o o o | o o o o | o o o o"
+          },
+          "maos": "D E D D | E D E E | D E D D | E D E E"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+/* Visual adaptado do template "Seleção Azul": fundo quase preto com brilho e grade fraca,
+   Inter + Instrument Serif itálico, azul #4D87FD na interface, caixa de seleção estilo Figma.
+   Uma coisa por vez, letras grandes, botões grandes para acertar com a baqueta na mão. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+:root {
+  --preto: #040404;
+  --gelo: #ebebe6;
+  --azul: #4d87fd;
+  --texto: #f4f4f2;
+  --cinza: rgba(255, 255, 255, 0.55);
+  --linha: rgba(255, 255, 255, 0.1);
+  --card: rgba(255, 255, 255, 0.045);
+  --raio: 16px;
+  --toque: 58px;
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+  --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--preto);
+  color: var(--texto);
+  font-family: Inter, system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+.serifa { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+
+/* ---------- fundo ---------- */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 45%, rgba(150, 150, 150, 0.09), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 60px 60px,
+    var(--preto);
+}
+
+.tela {
+  position: fixed;
+  inset: 0;
+  padding: calc(var(--sa-t) + 10px) calc(var(--sa-r) + 14px) calc(var(--sa-b) + 10px) calc(var(--sa-l) + 14px);
+  display: flex;
+  flex-direction: column;
+}
+.tela[hidden] { display: none; }
+
+/* entrada: sai do desfoque e assenta com um quique */
+@keyframes entrar {
+  from { opacity: 0; filter: blur(10px); transform: translateY(14px) scale(0.96) rotate(-1.5deg); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.entra { animation: entrar 0.55s var(--mola) both; }
+
+/* ---------- caixa de seleção (Figma) ---------- */
+.selecao {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.32em;
+  line-height: 1.15;
+}
+.selecao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--azul);
+  pointer-events: none;
+  animation: cresce 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.selecao::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--azul) 3px, #fff 3.5px, #fff 4.5px, transparent 5px) 0 0 / 9px 9px no-repeat,
+    radial-gradient(circle, var(--azul) 3px, #fff 3.5px, #fff 4.5px, transparent 5px) 100% 100% / 9px 9px no-repeat;
+  animation: cresce 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cresce {
+  from { clip-path: inset(-6px 100% -6px -6px); }
+  to { clip-path: inset(-6px -6px -6px -6px); }
+}
+
+/* ---------- botões ---------- */
+.botao {
+  font: 600 18px/1 Inter, system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  min-height: var(--toque);
+  min-width: var(--toque);
+  padding: 0 18px;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+.botao:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.1); }
+.botao:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.botao-icone { padding: 0; display: grid; place-items: center; }
+
+.botao-principal {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+  font-weight: 800;
+  font-size: 21px;
+  box-shadow: 0 0 28px rgba(77, 135, 253, 0.35);
+}
+.botao-principal:active { background: #3b74ea; }
+.botao-principal.ativo { background: #f4f4f2; border-color: #f4f4f2; color: var(--preto); box-shadow: none; }
+
+.botao-secundario.ativo,
+.modo.ativo {
+  border-color: var(--azul);
+  color: #fff;
+  background: rgba(77, 135, 253, 0.16);
+}
+
+/* ---------- lista ---------- */
+.lista-topo {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 70px;
+}
+.marca { margin: 0; font-size: 46px; font-weight: 400; line-height: 1; }
+.categorias {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px;
+}
+.categorias::-webkit-scrollbar { display: none; }
+.categoria {
+  font-size: 19px;
+  white-space: nowrap;
+  background: transparent;
+  border-color: transparent;
+  color: var(--cinza);
+}
+.categoria.ativa { color: #fff; }
+.categoria.ativa .selecao { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 26px; font-weight: 400; }
+
+.exercicios {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 10px 4px 20px;
+}
+.exercicios::-webkit-scrollbar { display: none; }
+.cartao {
+  scroll-snap-align: start;
+  flex: 0 0 min(300px, 42vw);
+  height: min(230px, 62vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  padding: 22px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--linha);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.cartao:active { transform: scale(0.97); border-color: var(--azul); }
+.cartao h2 { margin: 0; font-size: 27px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+.cartao p { margin: 8px 0 0; color: var(--cinza); font-size: 16px; line-height: 1.35; }
+.cartao .cartao-bpm { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; }
+.cartao .cartao-bpm small { font-size: 15px; font-weight: 600; color: var(--cinza); margin-left: 6px; letter-spacing: 0; }
+.pecas { display: flex; gap: 6px; margin-top: 10px; }
+.pecas i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+
+/* ---------- treino ---------- */
+.barra { display: flex; align-items: center; gap: 10px; }
+.barra-topo { min-height: 64px; }
+.barra-base { min-height: 70px; padding-top: 8px; }
+
+.titulo-treino { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; overflow: hidden; }
+#nome-exercicio { font-size: 32px; white-space: nowrap; margin-left: 6px; }
+.status { color: var(--cinza); font-size: 17px; font-weight: 600; white-space: nowrap; }
+.status.silencio { color: var(--azul); }
+
+.bpm { display: flex; align-items: center; gap: 6px; }
+.botao-bpm { padding: 0 10px; min-width: 52px; font-size: 18px; }
+.bpm-valor { min-width: 96px; text-align: center; display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.bpm-valor b { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bpm-valor small { font-size: 13px; color: var(--cinza); font-weight: 600; }
+
+.palco { position: relative; flex: 1; min-height: 0; }
+#tab, #kit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; transition: opacity 0.35s, filter 0.35s; }
+.palco[data-vista='tab'] #kit,
+.palco[data-vista='kit'] #tab { opacity: 0; filter: blur(10px); pointer-events: none; }
+
+.flutuante { position: absolute; top: 4px; display: flex; gap: 4px; z-index: 2; padding: 4px; border-radius: 40px; background: rgba(4, 4, 4, 0.72); backdrop-filter: blur(8px); }
+.flutuante[hidden] { display: none; }
+.flutuante-esq { left: 4px; }
+.flutuante-dir { right: 4px; }
+/* na tablatura, só um botão pequeno no canto dos nomes das peças */
+.palco[data-vista='tab'] .flutuante-esq { display: none; }
+.palco[data-vista='tab'] .flutuante-dir { top: 0; left: 0; right: auto; padding: 2px; background: transparent; backdrop-filter: none; }
+.palco[data-vista='tab'] .flutuante-dir [data-vista='tab'] { display: none; }
+.palco[data-vista='tab'] .flutuante-dir .pilula { min-height: 36px; padding: 0 10px; font-size: 14px; border: 1px solid var(--azul); color: #fff; }
+.pilula { min-height: 42px; min-width: 0; padding: 0 14px; font-size: 15px; border-radius: 40px; background: transparent; border-color: transparent; color: var(--cinza); }
+.pilula.ativo { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+.contagem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: min(42vh, 200px);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 18px var(--azul), 0 0 50px var(--azul), 0 0 90px rgba(77, 135, 253, 0.6);
+  opacity: 0;
+}
+.contagem.pulso { animation: pulso 0.45s var(--mola); }
+@keyframes pulso {
+  0% { opacity: 0; transform: scale(0.6); filter: blur(8px); }
+  35% { opacity: 0.95; transform: scale(1.04); filter: blur(0); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.botao-principal#tocar { min-width: 150px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.icone-tocar { width: 0; height: 0; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+#tocar.ativo .icone-tocar { width: 15px; height: 15px; border: 0; background: currentColor; border-radius: 3px; }
+.modos { display: flex; gap: 6px; margin-left: auto; }
+.modo { padding: 0 14px; font-size: 17px; }
+.botao-mudo.ativo { border-color: #ff4d5e; background: rgba(255, 77, 94, 0.14); }
+
+/* ---------- ajustes ---------- */
+.ajustes {
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  background: #0b0b0b;
+  color: var(--texto);
+  padding: 0;
+  width: min(760px, 94vw);
+  max-height: 92vh;
+}
+.ajustes::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(6px); }
+.ajustes[open] { animation: entrar 0.45s var(--mola); }
+.ajustes-corpo { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.ajustes h2 { margin: 0; font-size: 38px; }
+.ajuste { display: flex; align-items: center; gap: 16px; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--linha); }
+.ajuste-texto { display: flex; flex-direction: column; gap: 4px; }
+.ajuste-texto strong { font-size: 19px; }
+.ajuste-texto span { color: var(--cinza); font-size: 15px; line-height: 1.35; }
+.passo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.passo output { min-width: 64px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.passo .mais { color: var(--cinza); font-size: 22px; }
+.interruptor { width: 76px; min-width: 76px; padding: 0; position: relative; border-radius: 40px; flex-shrink: 0; }
+.interruptor span { position: absolute; top: 7px; left: 7px; width: 42px; height: 42px; border-radius: 50%; background: #888; transition: transform 0.25s var(--mola), background 0.2s; }
+.interruptor[aria-checked='true'] { background: var(--azul); border-color: var(--azul); }
+.interruptor[aria-checked='true'] span { transform: translateX(20px); background: #fff; }
+.fechar { align-self: flex-end; min-width: 160px; }
+.aviso { margin: 0; color: #ffb36b; font-size: 15px; }
+
+/* ---------- girar ---------- */
+.girar { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .girar {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    background: var(--preto);
+    font-size: 24px;
+  }
+  .girar p { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 36px; }
+  .girar-icone { width: 54px; height: 92px; border: 3px solid var(--azul); border-radius: 12px; animation: girar 2.2s var(--mola) infinite; }
+}
+@keyframes girar {
+  0%, 30% { transform: rotate(0); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+/* telas baixas (iPhone deitado) */
+@media (max-height: 430px) {
+  :root { --toque: 54px; }
+  .barra-topo { min-height: 58px; }
+  #nome-exercicio { font-size: 27px; }
+  .bpm-valor b { font-size: 34px; }
+  .botao { font-size: 16px; padding: 0 14px; }
+  .botao-bpm { min-width: 48px; padding: 0 8px; }
+  .modo { padding: 0 12px; font-size: 15px; }
+  .marca { font-size: 38px; }
+}
+@media (max-width: 760px) {
+  .status { display: none; }
+}

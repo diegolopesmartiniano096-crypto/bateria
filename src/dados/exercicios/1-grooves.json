@@ -1,0 +1,36 @@
+{
+  "categoria": "Grooves",
+  "ordem": 1,
+  "exercicios": [
+    {
+      "id": "groove-basico",
+      "nome": "Groove básico",
+      "bpm": 70,
+      "descricao": "Chimbal em colcheias, caixa no 2 e no 4.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ghost-notes",
+      "nome": "Ghost notes",
+      "bpm": 65,
+      "descricao": "Ghost notes bem fracas, acentos fortes no 2 e no 4.",
+      "compassos": [
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - g | O - - g | - g - - | O - - -",
+            "bumbo":   "o - - - | - - o - | - - o - | - - - -"
+          }
+        }
+      ]
+    }
+  ]
+}

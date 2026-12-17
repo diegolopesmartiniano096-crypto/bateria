@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#040404" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bateria" />
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icones/icone-192.png" />
+    <title>Bateria — treino</title>
+  </head>
+  <body>
+    <div class="fundo" aria-hidden="true"></div>
+
+    <!-- Lista de exercícios -->
+    <main id="tela-lista" class="tela">
+      <header class="lista-topo">
+        <h1 class="marca"><span class="serifa">Bateria</span></h1>
+        <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
+      </header>
+      <section id="exercicios" class="exercicios" aria-label="Exercícios"></section>
+    </main>
+
+    <!-- Treino -->
+    <main id="tela-treino" class="tela" hidden>
+      <header class="barra barra-topo">
+        <button id="voltar" class="botao botao-icone" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" width="28" height="28"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="titulo-treino">
+          <span id="nome-exercicio" class="selecao serifa"></span>
+          <span id="status" class="status"></span>
+        </div>
+        <div class="bpm" role="group" aria-label="Andamento">
+          <button class="botao botao-bpm" data-bpm="-5">−5</button>
+          <button class="botao botao-bpm" data-bpm="-1">−1</button>
+          <output id="bpm" class="bpm-valor"><b>70</b><small>BPM</small></output>
+          <button class="botao botao-bpm" data-bpm="1">+1</button>
+          <button class="botao botao-bpm" data-bpm="5">+5</button>
+        </div>
+        <button id="abrir-ajustes" class="botao botao-icone" aria-label="Ajustes">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        </button>
+      </header>
+
+      <div class="palco" data-vista="tab">
+        <canvas id="tab"></canvas>
+        <canvas id="kit"></canvas>
+        <div id="contagem" class="contagem" aria-live="polite"></div>
+        <div id="velocidades" class="flutuante flutuante-esq" role="radiogroup" aria-label="Velocidade do exemplo" hidden>
+          <button class="botao pilula" data-fator="0.5" role="radio">50%</button>
+          <button class="botao pilula" data-fator="0.75" role="radio">75%</button>
+          <button class="botao pilula" data-fator="1" role="radio">100%</button>
+        </div>
+        <div class="flutuante flutuante-dir" role="radiogroup" aria-label="Vista">
+          <button class="botao pilula" data-vista="kit" role="radio">Bateria</button>
+          <button class="botao pilula" data-vista="tab" role="radio">Tablatura</button>
+        </div>
+      </div>
+
+      <footer class="barra barra-base">
+        <button id="tocar" class="botao botao-principal">
+          <span class="icone-tocar" aria-hidden="true"></span><span class="rotulo">Tocar</span>
+        </button>
+        <button id="exemplo" class="botao botao-secundario">Ouvir exemplo</button>
+        <div id="modos" class="modos" role="radiogroup" aria-label="Clique">
+          <button class="botao modo" data-modo="todos" role="radio">Todos</button>
+          <button class="botao modo" data-modo="2e4" role="radio">2 e 4</button>
+          <button class="botao modo" data-modo="some" role="radio">Some e volta</button>
+        </div>
+        <button id="mudo" class="botao botao-secundario botao-mudo" aria-pressed="false">Sem som</button>
+      </footer>
+    </main>
+
+    <!-- Ajustes -->
+    <dialog id="ajustes" class="ajustes">
+      <form method="dialog" class="ajustes-corpo">
+        <h2 class="serifa">Ajustes</h2>
+
+        <div class="ajuste">
+          <div class="ajuste-texto">
+            <strong>Sincronia som × imagem</strong>
+            <span>Se as notas passam na linha antes do som, aumente. Se passam depois, diminua.</span>
+          </div>
+          <div class="passo">
+            <button type="button" class="botao" data-ajuste="-10">−10</button>
+            <output id="ajuste-ms">0 ms</output>
+            <button type="button" class="botao" data-ajuste="10">+10</button>
+          </div>
+        </div>
+
+        <div class="ajuste">
+          <div class="ajuste-texto">
+            <strong>Some e volta</strong>
+            <span>Compassos com clique, depois compassos em silêncio.</span>
+          </div>
+          <div class="passo">
+            <button type="button" class="botao" data-some="com:-1">−</button>
+            <output id="some-com">3</output>
+            <button type="button" class="botao" data-some="com:1">+</button>
+            <span class="mais">+</span>
+            <button type="button" class="botao" data-some="sem:-1">−</button>
+            <output id="some-sem">1</output>
+            <button type="button" class="botao" data-some="sem:1">+</button>
+          </div>
+        </div>
+
+        <div class="ajuste">
+          <div class="ajuste-texto">
+            <strong>Tocar junto com o Spotify</strong>
+            <span>Ligado: o app não pausa a música, mas fica mudo se o iPhone estiver no silencioso.</span>
+          </div>
+          <button type="button" id="misturar" class="botao interruptor" role="switch" aria-checked="false"><span></span></button>
+        </div>
+
+        <p id="aviso-tela" class="aviso" hidden>Este navegador não consegue manter a tela acesa. Abra pelo app instalado (Safari → Compartilhar → Adicionar à Tela de Início).</p>
+
+        <button class="botao botao-principal fechar">Pronto</button>
+      </form>
+    </dialog>
+
+    <div class="girar" aria-hidden="true">
+      <div class="girar-icone"></div>
+      <p>Deite o celular</p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

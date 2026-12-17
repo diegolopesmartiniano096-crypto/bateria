@@ -1,0 +1,153 @@
+{
+  "categoria": "Viradas",
+  "ordem": 5,
+  "exercicios": [
+    {
+      "id": "virada-basica",
+      "nome": "Virada básica",
+      "bpm": 70,
+      "descricao": "C C T T | T T S S — e volta com bumbo + prato no 1.",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - - | - - - -",
+            "caixa":   "- - - - | O - - - | o o - - | - - - -",
+            "tom1":    "- - - - | - - - - | - - o o | o o - -",
+            "surdo":   "- - - - | - - - - | - - - - | - - o o",
+            "bumbo":   "o - - - | - - - - | - - - - | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "virada-com-bumbo",
+      "nome": "Virada com bumbo",
+      "bpm": 70,
+      "descricao": "C C T B | C C S B",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - - | - - - -",
+            "caixa":   "- - - - | O - - - | o o - - | o o - -",
+            "tom1":    "- - - - | - - - - | - - o - | - - - -",
+            "surdo":   "- - - - | - - - - | - - - - | - - o -",
+            "bumbo":   "o - - - | - - - - | - - - o | - - - o"
+          }
+        }
+      ]
+    },
+    {
+      "id": "virada-linear",
+      "nome": "Virada linear",
+      "bpm": 70,
+      "descricao": "D E B B | D E B B — nunca duas peças juntas.",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - - | - - - -",
+            "caixa":   "- - - - | O - - - | o o - - | o o - -",
+            "bumbo":   "o - - - | - - - - | - - o o | - - o o"
+          },
+          "maos":      "- - - - | - - - - | D E - - | D E - -"
+        }
+      ]
+    },
+    {
+      "id": "virada-tercina",
+      "nome": "Virada em tercina",
+      "bpm": 70,
+      "descricao": "D E B | D E B — 3 notas por tempo.",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "grade": [4, 4, 3, 3],
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - | - - -",
+            "caixa":   "- - - - | O - - - | o o - | o o -",
+            "bumbo":   "o - - - | - - - - | - - o | - - o"
+          },
+          "maos":      "- - - - | - - - - | D E - | D E -"
+        }
+      ]
+    },
+    {
+      "id": "virada-deslocada",
+      "nome": "Virada deslocada",
+      "bpm": 70,
+      "descricao": "C - C T | - T S S — os buracos fazem parte.",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - - | - - - -",
+            "caixa":   "- - - - | O - - - | o - o - | - - - -",
+            "tom1":    "- - - - | - - - - | - - - o | - o - -",
+            "surdo":   "- - - - | - - - - | - - - - | - - o o",
+            "bumbo":   "o - - - | - - - - | - - - - | - - - -"
+          }
+        }
+      ]
+    },
+    {
+      "id": "virada-acentos",
+      "nome": "Virada com acentos",
+      "bpm": 70,
+      "descricao": "C c c C | c c C c — maiúscula forte, minúscula fraca.",
+      "compassos": [
+        {
+          "notas": {
+            "prato":   "X - - - | - - - - | - - - - | - - - -",
+            "chimbal": "- - x - | x - x - | x - x - | x - x -",
+            "caixa":   "- - - - | O - - - | - - - - | O - - -",
+            "bumbo":   "o - - - | - - - - | o - o - | - - - -"
+          }
+        },
+        {
+          "notas": {
+            "chimbal": "x - x - | x - x - | - - - - | - - - -",
+            "caixa":   "- - - - | O - - - | O g g O | g g O g",
+            "bumbo":   "o - - - | - - - - | - - - - | - - - -"
+          }
+        }
+      ]
+    }
+  ]
+}

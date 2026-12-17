@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+
+# documentos pessoais: ficam fora do repositório público
+BRIEFING-bateria.md
+selecao-azul.md
