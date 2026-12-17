@@ -202,7 +202,7 @@ html, body {
 .barra-base { min-height: 70px; padding-top: 8px; }
 
 .titulo-treino { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; overflow: hidden; }
-#nome-exercicio { font-size: 32px; white-space: nowrap; margin-left: 6px; }
+#nome-exercicio, #musica-nome { font-size: 32px; white-space: nowrap; margin-left: 6px; }
 .status { color: var(--cinza); font-size: 17px; font-weight: 600; white-space: nowrap; }
 .status.silencio { color: var(--azul); }
 
@@ -315,7 +315,7 @@ html, body {
 @media (max-height: 430px) {
   :root { --toque: 54px; }
   .barra-topo { min-height: 58px; }
-  #nome-exercicio { font-size: 27px; }
+  #nome-exercicio, #musica-nome { font-size: 27px; }
   .bpm-valor b { font-size: 34px; }
   .botao { font-size: 16px; padding: 0 14px; }
   .botao-bpm { min-width: 48px; padding: 0 8px; }
@@ -382,3 +382,47 @@ html, body {
   animation: entrar 0.4s var(--mola);
 }
 .aviso-flutuante[hidden] { display: none; }
+
+/* ---------- música / Spotify ---------- */
+.musica-corpo { flex: 1; min-height: 0; display: flex; gap: 28px; align-items: center; justify-content: center; padding: 6px 10px; }
+.capa-heroi { position: relative; width: min(230px, 54vh); aspect-ratio: 1; flex-shrink: 0; display: grid; place-items: center; animation: entrar-torto 0.7s var(--mola) both; }
+.capa-brilho { position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle, rgba(77, 135, 253, 0.45), transparent 62%); filter: blur(10px); }
+.capa-heroi img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+.capa-heroi img:not([hidden]) ~ .capa-vazia { display: none; }
+.capa-vazia { position: relative; color: var(--cinza); }
+@keyframes entrar-torto {
+  from { opacity: 0; filter: blur(10px); transform: rotate(-8deg) scale(0.85); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.musica-lado { flex: 1; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
+.mus-player { display: flex; flex-direction: column; gap: 10px; }
+.mus-player[hidden], .mus-sem-spotify[hidden] { display: none; }
+.mus-sem-spotify p { margin: 0 0 6px; font-size: 17px; line-height: 1.4; }
+.mus-sem-spotify small { color: var(--cinza); }
+.mus-dica { color: var(--cinza); font-size: 15px; margin: 0; line-height: 1.4; }
+.mus-dica b { color: var(--texto); }
+.mus-progresso { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; font-size: 15px; color: var(--cinza); }
+.mus-barra { position: relative; flex: 1; height: 26px; cursor: pointer; }
+.mus-barra::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
+.mus-barra i { position: absolute; left: 0; top: 11px; height: 4px; border-radius: 4px; background: var(--azul); box-shadow: 0 0 12px var(--azul); }
+.mus-barra em { position: absolute; top: 4px; height: 18px; border: 1.5px solid #ff9f43; border-radius: 4px; background: rgba(255, 159, 67, 0.12); }
+.mus-barra em[hidden] { display: none; }
+.mus-botoes { display: flex; gap: 8px; }
+.mus-botoes .botao { flex: 1; padding: 0 8px; }
+.mus-tocar { flex: 1.3 !important; display: grid; place-items: center; }
+.mus-tocar.ativo .icone-tocar { width: 15px; height: 15px; border: 0; background: currentColor; border-radius: 3px; }
+#mus-repetir.ativo, .mus-botoes .ativo:not(.mus-tocar) { border-color: #ff9f43; color: #fff; background: rgba(255, 159, 67, 0.16); }
+.musica-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.musica-tabs .botao { min-height: 48px; }
+.mus-conectar { align-self: flex-start; min-height: 44px; font-size: 15px; }
+
+.cartao-musica .tag { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(77, 135, 253, 0.2); border: 1px solid var(--azul); }
+.cartao-importar { border-style: dashed; align-items: flex-start; }
+.cartao-importar h2 { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 32px; }
+
+.ajuste-coluna { flex-direction: column; align-items: stretch; }
+.campo-linha { display: flex; gap: 8px; align-items: center; }
+.codigo { flex: 1; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.campo { font: 500 17px Inter, system-ui, sans-serif; color: var(--texto); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--linha); border-radius: 12px; min-height: 50px; padding: 0 14px; -webkit-user-select: text; user-select: text; }
+.campo:focus { outline: none; border-color: var(--azul); }
+.cartao-musica .tag[hidden] { display: none; }

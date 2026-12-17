@@ -1,0 +1,18 @@
+[
+  { "nome": "Dreams", "artista": "Fleetwood Mac", "bpm": 120 },
+  { "nome": "Eye of the Tiger", "artista": "Survivor", "bpm": 109 },
+  { "nome": "21 Guns", "artista": "Green Day", "bpm": 80 },
+  { "nome": "Blame It on the Boogie", "artista": "The Jacksons", "bpm": 113 },
+  { "nome": "Scar Tissue", "artista": "Red Hot Chili Peppers", "bpm": 89 },
+  { "nome": "Sweet Child O' Mine", "artista": "Guns N' Roses", "bpm": 125 },
+  { "nome": "I Wanna Be Sedated", "artista": "Ramones", "bpm": 163 },
+  { "nome": "Dani California", "artista": "Red Hot Chili Peppers", "bpm": 96 },
+  { "nome": "Give It Away", "artista": "Red Hot Chili Peppers", "bpm": 92 },
+  { "nome": "Sultans of Swing", "artista": "Dire Straits", "bpm": 148 },
+  { "nome": "Still Into You", "artista": "Paramore", "bpm": 136 },
+  { "nome": "Aerials", "artista": "System Of A Down", "bpm": null },
+  { "nome": "Chic 'N' Stu", "artista": "System Of A Down", "bpm": null },
+  { "nome": "Jesus of Suburbia", "artista": "Green Day", "bpm": null },
+  { "nome": "Psychosocial", "artista": "Slipknot", "bpm": null },
+  { "nome": "Buried Alive", "artista": "Avenged Sevenfold", "bpm": null }
+]

@@ -18,6 +18,8 @@ export interface Preferencias {
   /** sons ligados durante o exemplo */
   somExemplo: Som;
   bpm: Record<string, number>;
+  /** BPM das músicas, quando a tablatura gerada traz um BPM medido */
+  bpmMusica?: Record<string, number>;
   categoria: string | null;
 }
 

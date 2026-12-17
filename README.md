@@ -33,6 +33,30 @@ Analisa a gravação mais recente da pasta `gravacoes/` (ou passe o `.json` de u
 O áudio gravado é estéreo: esquerdo = microfone (toques nos pads), direito = clique de referência em
 todos os tempos. A referência alinha a análise mesmo com atrasos do iPhone.
 
+## Músicas e Spotify
+
+**Controlar o Spotify (precisa de Premium)**
+
+1. Em https://developer.spotify.com/dashboard crie um app (Web API).
+2. Em *Redirect URIs* cadastre o endereço que aparece em **Ajustes › Spotify** no app
+   (`https://diegolopesmartiniano096-crypto.github.io/bateria/`).
+3. Copie o *Client ID* e cole em **Ajustes › Spotify**. Na aba **Músicas**, toque numa música e em **Conectar Spotify**.
+
+O login usa PKCE: não há senha nem segredo no app, só o Client ID (que é público).
+
+**Tablatura a partir de um MP3 seu (no PC)**
+
+Ambiente (uma vez): `python -m venv C:/Users/Diego/.bateria-venv` e
+`pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu` + `pip install demucs librosa soundfile scipy`.
+
+```
+C:/Users/Diego/.bateria-venv/Scripts/python.exe scripts/tablatura_de_audio.py "musicas/Scar Tissue.mp3" --nome "Scar Tissue" --artista "Red Hot Chili Peppers"
+```
+
+Gera `musicas/<nome>.tablatura.json` (pasta fora do Git). No iPhone: **Músicas › Importar tablatura**.
+Sai "Música inteira" e os grooves que mais se repetem. Reconhece bumbo, caixa (com ghost notes), chimbal e prato;
+tons e ride ainda não. Trate como rascunho.
+
 ## Publicar
 
 Cada push na branch `main` publica no GitHub Pages pelo workflow `.github/workflows/publicar.yml`

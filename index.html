@@ -24,6 +24,55 @@
       <section id="exercicios" class="exercicios" aria-label="Exercícios"></section>
     </main>
 
+    <!-- Música (Spotify) -->
+    <main id="tela-musica" class="tela" hidden>
+      <header class="barra barra-topo">
+        <button id="musica-voltar" class="botao botao-icone" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" width="28" height="28"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="titulo-treino">
+          <span id="musica-nome" class="selecao serifa"></span>
+          <span id="musica-artista" class="status"></span>
+        </div>
+        <div id="musica-bpm" class="bpm-valor"><b>—</b><small>BPM</small></div>
+      </header>
+      <div class="musica-corpo">
+        <div class="capa-heroi">
+          <div class="capa-brilho" aria-hidden="true"></div>
+          <img id="musica-capa" alt="" hidden />
+          <svg class="capa-vazia" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+        </div>
+        <div class="musica-lado">
+          <div id="mus-sem-spotify" class="mus-sem-spotify">
+            <p>Conecte sua conta para tocar, pausar e repetir trechos sem sair do app. <small>Precisa de Spotify Premium.</small></p>
+            <p id="mus-sem-id" class="mus-dica">Antes, cole o <b>Client ID</b> do Spotify em <b>Ajustes</b>.</p>
+          </div>
+          <div id="mus-player" class="mus-player" hidden>
+            <p id="mus-status" class="status"></p>
+            <div class="mus-progresso">
+              <span id="mus-tempo">0:00</span>
+              <div id="mus-barra" class="mus-barra"><em hidden></em><i></i></div>
+              <span id="mus-total">0:00</span>
+            </div>
+            <div class="mus-botoes">
+              <button id="mus-voltar10" class="botao" aria-label="Voltar 10 segundos">−10 s</button>
+              <button id="mus-tocar" class="botao botao-principal mus-tocar" aria-label="Tocar"><span class="icone-tocar" aria-hidden="true"></span></button>
+              <button id="mus-avancar10" class="botao" aria-label="Avançar 10 segundos">+10 s</button>
+            </div>
+            <div class="mus-botoes">
+              <button id="mus-a" class="botao botao-secundario">Início A</button>
+              <button id="mus-b" class="botao botao-secundario">Fim B</button>
+              <button id="mus-repetir" class="botao botao-secundario">Repetir trecho</button>
+            </div>
+          </div>
+          <div id="musica-tabs" class="musica-tabs"></div>
+          <button id="mus-conectar" class="botao botao-secundario mus-conectar">Conectar Spotify</button>
+        </div>
+      </div>
+    </main>
+
+    <input id="importar-arquivo" type="file" accept="application/json,.json" hidden />
+
     <!-- Treino -->
     <main id="tela-treino" class="tela" hidden>
       <header class="barra barra-topo">
@@ -128,6 +177,18 @@
             <span>Ligado: o app não pausa a música, mas fica mudo se o iPhone estiver no silencioso.</span>
           </div>
           <button type="button" id="misturar" class="botao interruptor" role="switch" aria-checked="false"><span></span></button>
+        </div>
+
+        <div class="ajuste ajuste-coluna">
+          <div class="ajuste-texto">
+            <strong>Spotify</strong>
+            <span>Crie um app grátis em developer.spotify.com, cadastre este endereço de retorno e cole o Client ID aqui.</span>
+          </div>
+          <div class="campo-linha">
+            <code id="spotify-retorno" class="codigo"></code>
+            <button type="button" id="copiar-retorno" class="botao">Copiar</button>
+          </div>
+          <input id="spotify-id" class="campo" placeholder="Client ID do Spotify" autocomplete="off" autocapitalize="off" spellcheck="false" />
         </div>
 
         <p id="aviso-tela" class="aviso" hidden>Este navegador não consegue manter a tela acesa. Abra pelo app instalado (Safari → Compartilhar → Adicionar à Tela de Início).</p>

@@ -8,6 +8,10 @@ import { Tablatura, CORES } from './tab/tablatura';
 import { VistaBateria } from './kit/vistaBateria';
 import { manterTelaAcesa, telaAcesaDisponivel } from './telaAcesa';
 import { Gravador, compartilhar } from './gravacao/gravador';
+import * as spotify from './spotify/spotify';
+import { TelaMusica, type MusicaLista } from './musicas/telaMusica';
+import { chaveMusica, importarArquivo, listarImportadas, tablaturaDe } from './musicas/importadas';
+import musicasBase from './dados/musicas.json';
 
 registerSW({ immediate: true });
 
@@ -15,8 +19,24 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 const $$ = <T extends HTMLElement = HTMLElement>(sel: string) => Array.from(document.querySelectorAll(sel)) as T[];
 
 const prefs = carregarPreferencias();
-const categorias: Categoria[] = carregarCategorias();
+const CAT_MUSICAS: Categoria = { nome: 'Músicas', exercicios: [] };
+let categorias: Categoria[] = [];
+function montarCategorias() {
+  // exercícios do app + tablaturas de música importadas + a aba Músicas (Spotify)
+  const importadas = listarImportadas().map((m) => ({ nome: m.nome, exercicios: m.exercicios }));
+  categorias = [...carregarCategorias(), ...importadas, CAT_MUSICAS];
+}
+montarCategorias();
 let categoriaAtual = categorias.find((c) => c.nome === prefs.categoria) ?? categorias[0];
+
+function listaMusicas(): MusicaLista[] {
+  const base = (musicasBase as MusicaLista[]).map((m) => ({ ...m, bpm: prefs.bpmMusica?.[chaveMusica(m.nome)] ?? m.bpm }));
+  const nomes = new Set(base.map((m) => chaveMusica(m.nome)));
+  for (const t of listarImportadas()) {
+    if (!nomes.has(chaveMusica(t.nome))) base.push({ nome: t.nome, artista: t.artista, bpm: t.bpm });
+  }
+  return base;
+}
 
 const motor = new Motor({
   bpm: 70,
@@ -84,6 +104,10 @@ function desenharLista() {
   );
 
   const lista = $('#exercicios');
+  if (categoriaAtual === CAT_MUSICAS) {
+    desenharMusicas(lista);
+    return;
+  }
   lista.replaceChildren(
     ...categoriaAtual.exercicios.map((e, i) => {
       const b = document.createElement('button');
@@ -108,6 +132,71 @@ function desenharLista() {
   );
   lista.scrollLeft = 0;
 }
+
+function desenharMusicas(lista: HTMLElement) {
+  const importar = document.createElement('button');
+  importar.className = 'cartao cartao-importar entra';
+  importar.innerHTML = '<div><h2>Importar tablatura</h2><p>Arquivo .json gerado no PC a partir de um MP3 seu.</p></div><div class="cartao-bpm">+</div>';
+  importar.onclick = () => $<HTMLInputElement>('#importar-arquivo').click();
+  lista.replaceChildren(
+    importar,
+    ...listaMusicas().map((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'cartao cartao-musica entra';
+      b.style.animationDelay = `${(i + 1) * 50}ms`;
+      b.innerHTML = `<div><h2></h2><p></p><span class="tag" hidden>Tablatura</span></div><div class="cartao-bpm"></div>`;
+      b.querySelector('h2')!.textContent = m.nome;
+      b.querySelector('p')!.textContent = m.artista;
+      b.querySelector<HTMLElement>('.tag')!.hidden = !tablaturaDe(m.nome);
+      b.querySelector('.cartao-bpm')!.innerHTML = m.bpm ? `${m.bpm}<small>BPM</small>` : '<small>BPM ?</small>';
+      b.onclick = () => abrirMusica(m);
+      return b;
+    }),
+  );
+  lista.scrollLeft = 0;
+}
+
+const telaMusica = new TelaMusica({
+  avisar: (t, ms) => avisar(t, ms),
+  voltar: () => {
+    $('#tela-musica').hidden = true;
+    $('#tela-lista').hidden = false;
+    desenharLista();
+  },
+  abrirTablatura: (e) => {
+    telaMusica.fechar();
+    $('#tela-musica').hidden = true;
+    if (!prefs.misturar) {
+      // senão o metrônomo pausaria o Spotify
+      prefs.misturar = true;
+      motor.atualizar({ misturar: true });
+      salvarPreferencias(prefs);
+      avisar('Liguei "Tocar junto com o Spotify" para o metrônomo não pausar a música.', 5000);
+    }
+    abrirExercicio(e);
+  },
+});
+
+function abrirMusica(m: MusicaLista) {
+  $('#tela-lista').hidden = true;
+  $('#tela-musica').hidden = false;
+  telaMusica.abrir(m);
+}
+
+$<HTMLInputElement>('#importar-arquivo').onchange = async (ev) => {
+  const input = ev.target as HTMLInputElement;
+  const arq = input.files?.[0];
+  input.value = '';
+  if (!arq) return;
+  try {
+    const m = await importarArquivo(arq);
+    montarCategorias();
+    avisar(`Tablatura de "${m.nome}" importada: ${m.exercicios.length} exercício(s).`);
+    desenharLista();
+  } catch (e) {
+    avisar((e as Error).message, 6000);
+  }
+};
 
 // ---------------------------------------------------------------- treino
 
@@ -414,7 +503,18 @@ $('#modo').onclick = () => {
 const dialogo = $<HTMLDialogElement>('#ajustes');
 $('#abrir-ajustes').onclick = () => {
   $('#aviso-tela').hidden = telaAcesaDisponivel();
+  $('#spotify-retorno').textContent = spotify.enderecoRetorno();
+  $<HTMLInputElement>('#spotify-id').value = spotify.clientId();
   dialogo.showModal();
+};
+$<HTMLInputElement>('#spotify-id').onchange = (e) => spotify.definirClientId((e.target as HTMLInputElement).value);
+$('#copiar-retorno').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(spotify.enderecoRetorno());
+    avisar('Endereço copiado.');
+  } catch {
+    avisar('Não deu para copiar; selecione o texto e copie.');
+  }
 };
 $$('[data-ajuste]').forEach(
   (b) =>
@@ -463,6 +563,16 @@ document.addEventListener('keydown', (e) => {
     return arquivosGravados;
   },
 };
+
+// volta do login do Spotify
+spotify.tratarRetorno().then((r) => {
+  if (!r) return;
+  avisar(r === 'conectou' ? 'Spotify conectado.' : 'O login do Spotify não deu certo. Tente de novo.', 5000);
+  if (r === 'conectou') {
+    categoriaAtual = CAT_MUSICAS;
+    desenharLista();
+  }
+});
 
 document.fonts.ready.then(() => desenharLista());
 desenharLista();
