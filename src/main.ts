@@ -7,6 +7,7 @@ import { carregarPreferencias, salvarPreferencias } from './armazenamento';
 import { Tablatura, CORES } from './tab/tablatura';
 import { VistaBateria } from './kit/vistaBateria';
 import { manterTelaAcesa, telaAcesaDisponivel } from './telaAcesa';
+import { Gravador, compartilhar } from './gravacao/gravador';
 
 registerSW({ immediate: true });
 
@@ -36,6 +37,21 @@ let velocidade = 1;
 let exercicio: Exercicio | null = null;
 let compassos: CompassoPronto[] = [];
 let exemploLigado = false;
+
+// gravação do treino
+const gravador = new Gravador();
+let modoGravacao = false;
+let arquivosGravados: File[] = [];
+let urlVideoGravado = '';
+
+let tempoAviso = 0;
+function avisar(texto: string, ms = 4000) {
+  const el = $('#aviso');
+  el.textContent = texto;
+  el.hidden = false;
+  clearTimeout(tempoAviso);
+  tempoAviso = window.setTimeout(() => (el.hidden = true), ms);
+}
 
 // ---------------------------------------------------------------- lista
 
@@ -121,6 +137,7 @@ function abrirExercicio(e: Exercicio) {
 
 function voltar() {
   parar();
+  fecharGravacao();
   $('#tela-treino').hidden = true;
   $('#tela-lista').hidden = false;
   desenharLista();
@@ -139,6 +156,17 @@ function aplicarSom() {
 async function tocar() {
   if (!exercicio) return;
   aplicarSom();
+  if (modoGravacao) {
+    // a gravação começa antes da contagem, para a contagem entrar no arquivo
+    await motor.destravar();
+    motor.referencia = gravador.referencia;
+    try {
+      gravador.iniciar(motor.ctx!);
+    } catch (e) {
+      avisar(`Não deu para gravar: ${(e as Error).message}`);
+      return;
+    }
+  }
   await motor.iniciar(compassos);
   manterTelaAcesa(true);
   atualizarControles();
@@ -163,9 +191,91 @@ function ligarExemplo(ligar: boolean) {
 motor.aoParar = () => {
   exemploLigado = false;
   aplicarSom();
+  if (gravador.gravando) finalizarGravacao();
   manterTelaAcesa(false);
   atualizarControles();
 };
+
+// ---------------------------------------------------------------- gravação
+
+async function abrirGravacao() {
+  try {
+    await motor.destravar();
+    motor.usarMicrofone(true);
+    await gravador.abrir(motor.ctx!, $<HTMLVideoElement>('#previa-camera'));
+    modoGravacao = true;
+    ligarExemplo(false);
+    mudarVista('tab');
+    avisar('Câmera pronta. Apoie o iPhone de frente para você e toque em Gravar.');
+  } catch (e) {
+    motor.usarMicrofone(false);
+    gravador.fechar();
+    const nome = (e as Error).name;
+    avisar(
+      nome === 'NotAllowedError'
+        ? 'Sem permissão para câmera e microfone. Libere em Ajustes do iPhone › Safari › Câmera e Microfone.'
+        : `Não deu para abrir a câmera: ${(e as Error).message}`,
+      7000,
+    );
+  }
+  atualizarControles();
+}
+
+function fecharGravacao() {
+  if (!modoGravacao) return;
+  if (gravador.gravando) parar();
+  gravador.fechar();
+  motor.referencia = null;
+  motor.usarMicrofone(false);
+  modoGravacao = false;
+  atualizarControles();
+}
+
+function doisDigitos(n: number) {
+  return String(n).padStart(2, '0');
+}
+
+async function finalizarGravacao() {
+  motor.referencia = null;
+  const r = await gravador.parar();
+  if (!r || !exercicio) return;
+  const d = new Date();
+  const base = `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}_${doisDigitos(d.getHours())}${doisDigitos(d.getMinutes())}${doisDigitos(d.getSeconds())}_${exercicio.id}_${motor.opcoes.bpm}bpm`;
+  const ctx = motor.ctx!;
+  const info = {
+    versao: 1,
+    app: 'bateria-treino',
+    data: d.toISOString(),
+    exercicio,
+    bpm: motor.opcoes.bpm,
+    modo: motor.opcoes.modo,
+    someCom: motor.opcoes.someCom,
+    someSem: motor.opcoes.someSem,
+    sons: { metronomo: motor.opcoes.metronomo, bateria: motor.opcoes.bateria },
+    canais: { esquerdo: 'microfone', direito: 'clique de referencia em todos os tempos' },
+    arquivoVideo: `${base}.${r.extensao}`,
+    mime: r.mime,
+    duracaoSeg: r.duracaoSeg,
+    latencia: { saida: ctx.outputLatency || 0, base: ctx.baseLatency || 0 },
+    // inicio de cada compasso em segundos desde o começo da gravação (indice -1 = contagem)
+    compassos: motor.historico.map((c) => ({
+      indice: c.indice,
+      inicio: +(c.inicio - r.inicioCtx).toFixed(4),
+      segPorTempo: +c.segPorTempo.toFixed(5),
+    })),
+  };
+  arquivosGravados = [
+    new File([r.video], info.arquivoVideo, { type: r.mime }),
+    new File([JSON.stringify(info, null, 2)], `${base}.json`, { type: 'application/json' }),
+  ];
+  URL.revokeObjectURL(urlVideoGravado);
+  urlVideoGravado = URL.createObjectURL(r.video);
+  $<HTMLVideoElement>('#video-gravado').src = urlVideoGravado;
+  const min = Math.floor(r.duracaoSeg / 60);
+  const seg = Math.round(r.duracaoSeg % 60);
+  $('#gravacao-info').textContent = `${exercicio.nome} · ${motor.opcoes.bpm} BPM · ${min}:${doisDigitos(seg)}`;
+  $<HTMLDialogElement>('#gravacao').showModal();
+}
 
 function mudarBpm(delta: number) {
   if (!exercicio) return;
@@ -183,7 +293,14 @@ function atualizarControles() {
   $('#bpm b').textContent = String(motor.opcoes.bpm);
   const tocar = $('#tocar');
   tocar.classList.toggle('ativo', motor.tocando);
-  tocar.querySelector('.rotulo')!.textContent = motor.tocando ? 'Parar' : 'Tocar';
+  tocar.querySelector('.rotulo')!.textContent = motor.tocando ? 'Parar' : modoGravacao ? 'Gravar' : 'Tocar';
+  tocar.classList.toggle('gravar', modoGravacao);
+  $('#modo-gravar').setAttribute('aria-pressed', String(modoGravacao));
+  $<HTMLButtonElement>('#exemplo').disabled = modoGravacao;
+  const cam = $('#camera');
+  cam.hidden = !modoGravacao;
+  cam.classList.toggle('gravando', gravador.gravando);
+  cam.querySelector('b')!.textContent = gravador.gravando ? 'Gravando' : 'Pronto';
   $('#exemplo').classList.toggle('ativo', exemploLigado);
   $('#exemplo').textContent = exemploLigado ? 'Parar exemplo' : 'Ouvir exemplo';
   $('#velocidades').hidden = !exemploLigado;
@@ -250,6 +367,18 @@ function quadro() {
 // ---------------------------------------------------------------- eventos
 
 $('#voltar').onclick = voltar;
+$('#modo-gravar').onclick = () => (modoGravacao ? fecharGravacao() : abrirGravacao());
+$('#salvar').onclick = async () => {
+  const r = await compartilhar(arquivosGravados);
+  if (r === 'cancelado') return;
+  $<HTMLDialogElement>('#gravacao').close();
+  avisar(r === 'baixado' ? 'Arquivos baixados.' : 'Gravação enviada.');
+};
+$('#descartar').onclick = () => {
+  if (!confirm('Descartar esta gravação? Ela não fica salva em lugar nenhum.')) return;
+  arquivosGravados = [];
+  $<HTMLDialogElement>('#gravacao').close();
+};
 $('#tocar').onclick = () => (motor.tocando ? parar() : tocar());
 $('#exemplo').onclick = () => {
   ligarExemplo(!exemploLigado);
@@ -327,7 +456,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 // para testes no navegador
-(window as unknown as { bateria: unknown }).bateria = { motor, kit };
+(window as unknown as { bateria: unknown }).bateria = {
+  motor,
+  kit,
+  get arquivosGravados() {
+    return arquivosGravados;
+  },
+};
 
 document.fonts.ready.then(() => desenharLista());
 desenharLista();

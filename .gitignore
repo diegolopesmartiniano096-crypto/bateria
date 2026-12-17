@@ -5,3 +5,6 @@ dist
 # documentos pessoais: ficam fora do repositório público
 BRIEFING-bateria.md
 selecao-azul.md
+
+# gravações pessoais do treino (vídeos): nunca vão para o repositório público
+gravacoes/

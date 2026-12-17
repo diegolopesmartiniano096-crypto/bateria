@@ -16,6 +16,23 @@ Espaço toca/para, setas sobem/descem o BPM.
 Ficam em `src/dados/exercicios/*.json`, separados do código. O formato está explicado em `src/dados/tipos.ts`.
 Para criar um exercício novo, copie um existente e mude as linhas de notas.
 
+## Gravar e analisar o treino
+
+1. No app, abra um exercício e toque no botão vermelho (●) do topo: a câmera aparece pequena no canto.
+2. Toque em **Gravar**, toque o exercício e depois **Parar**.
+3. **Salvar / enviar** → Salvar em Arquivos → `OneDrive › IA trabalhos › Projetos › Bateria › gravacoes`.
+4. No PC:
+
+```
+python scripts/analisar_gravacao.py --quadros 6
+```
+
+Analisa a gravação mais recente da pasta `gravacoes/` (ou passe o `.json` de uma específica) e gera
+`<nome>.analise.md` e `<nome>.analise.svg` ao lado do vídeo. A pasta `gravacoes/` fica fora do Git.
+
+O áudio gravado é estéreo: esquerdo = microfone (toques nos pads), direito = clique de referência em
+todos os tempos. A referência alinha a análise mesmo com atrasos do iPhone.
+
 ## Publicar
 
 Cada push na branch `main` publica no GitHub Pages pelo workflow `.github/workflows/publicar.yml`

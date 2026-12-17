@@ -23,7 +23,7 @@ export interface OpcoesMotor {
   fator: number;
 }
 
-interface CompassoAgendado {
+export interface CompassoAgendado {
   inicio: number;
   segPorTempo: number;
   /** -1 = compasso de contagem; 0, 1, 2... = compassos do exercício (já em loop) */
@@ -74,6 +74,11 @@ export class Motor {
   opcoes: OpcoesMotor;
   tocando = false;
   aoParar: (() => void) | null = null;
+  /** saída extra que recebe um clique em TODOS os tempos (para alinhar gravações) */
+  referencia: AudioNode | null = null;
+  /** todos os compassos agendados desde o início (a agenda normal é podada) */
+  historico: CompassoAgendado[] = [];
+  private comMicrofone = false;
 
   constructor(opcoes: OpcoesMotor) {
     this.opcoes = { ...opcoes };
@@ -102,7 +107,15 @@ export class Motor {
     // Safari 16.4+: "ambient" mistura com o Spotify (mas respeita a chave de silencioso);
     // "playback" toca mesmo no silencioso, mas pausa o Spotify.
     const sessao = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (sessao) sessao.type = this.opcoes.misturar ? 'ambient' : 'playback';
+    if (!sessao) return;
+    // gravando: o iPhone precisa tocar e ouvir o microfone ao mesmo tempo
+    sessao.type = this.comMicrofone ? 'play-and-record' : this.opcoes.misturar ? 'ambient' : 'playback';
+  }
+
+  /** liga/desliga o uso do microfone junto com o som (modo gravação) */
+  usarMicrofone(ligar: boolean) {
+    this.comMicrofone = ligar;
+    this.aplicarSessaoDeAudio();
   }
 
   atualizar(parcial: Partial<OpcoesMotor>) {
@@ -144,6 +157,7 @@ export class Motor {
     this.aplicarVolumes();
     this.sons = new Sons(ctx, this.busBateria);
     this.agenda = [];
+    this.historico = [];
     this.proximoInicio = ctx.currentTime + 0.12;
     this.proximoIndice = -1;
     this.tocando = true;
@@ -186,7 +200,9 @@ export class Motor {
     while (this.proximoInicio < ctx.currentTime + ANTECEDENCIA) {
       this.agendarCompasso(this.proximoInicio, this.proximoIndice);
       const spt = 60 / (this.opcoes.bpm * this.opcoes.fator);
-      this.agenda.push({ inicio: this.proximoInicio, segPorTempo: spt, indice: this.proximoIndice });
+      const c = { inicio: this.proximoInicio, segPorTempo: spt, indice: this.proximoIndice };
+      this.agenda.push(c);
+      this.historico.push(c);
       this.proximoInicio += spt * TEMPOS_POR_COMPASSO;
       this.proximoIndice++;
     }
@@ -208,6 +224,11 @@ export class Motor {
         if (modo === '2e4' && t % 2 === 0) continue;
         sons.clique(inicio + t * spt, t === 0 && modo !== '2e4', this.busClique);
       }
+    }
+
+    // referência da gravação: clique em todos os tempos, sem exceção (vai só para o arquivo)
+    if (this.referencia) {
+      for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) sons.clique(inicio + t * spt, t === 0, this.referencia);
     }
 
     // notas do exercício tocadas pela bateria

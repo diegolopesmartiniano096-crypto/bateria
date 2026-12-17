@@ -41,6 +41,9 @@
           <button class="botao botao-bpm" data-bpm="1">+1</button>
           <button class="botao botao-bpm" data-bpm="5">+5</button>
         </div>
+        <button id="modo-gravar" class="botao botao-icone botao-rec" aria-label="Gravar meu treino" aria-pressed="false">
+          <span class="ponto-rec" aria-hidden="true"></span>
+        </button>
         <button id="abrir-ajustes" class="botao botao-icone" aria-label="Ajustes">
           <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
         </button>
@@ -50,6 +53,10 @@
         <canvas id="tab"></canvas>
         <canvas id="kit"></canvas>
         <div id="contagem" class="contagem" aria-live="polite"></div>
+        <div id="camera" class="camera" hidden>
+          <video id="previa-camera" playsinline muted></video>
+          <span class="etiqueta-rec"><i></i><b>Pronto</b></span>
+        </div>
         <div id="velocidades" class="flutuante flutuante-esq" role="radiogroup" aria-label="Velocidade do exemplo" hidden>
           <button class="botao pilula" data-fator="0.5" role="radio">50%</button>
           <button class="botao pilula" data-fator="0.75" role="radio">75%</button>
@@ -128,6 +135,30 @@
         <button class="botao botao-principal fechar">Pronto</button>
       </form>
     </dialog>
+
+    <!-- Gravação pronta -->
+    <dialog id="gravacao" class="ajustes gravacao">
+      <form method="dialog" class="ajustes-corpo">
+        <h2 class="serifa">Gravação <span class="selecao">pronta</span></h2>
+        <div class="gravacao-corpo">
+          <video id="video-gravado" playsinline controls></video>
+          <div class="gravacao-texto">
+            <p id="gravacao-info" class="gravacao-info"></p>
+            <ol class="passos-salvar">
+              <li>Toque em <b>Salvar / enviar</b> e escolha <b>Salvar em Arquivos</b>.</li>
+              <li>Salve os 2 arquivos em <b>OneDrive › IA trabalhos › Projetos › Bateria › gravacoes</b>.</li>
+              <li>No PC, me peça: <b>"analisa a gravação"</b>.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="gravacao-botoes">
+          <button type="button" id="descartar" class="botao botao-secundario">Descartar</button>
+          <button type="button" id="salvar" class="botao botao-principal">Salvar / enviar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="aviso" class="aviso-flutuante" role="status" hidden></div>
 
     <div class="girar" aria-hidden="true">
       <div class="girar-icone"></div>

@@ -326,3 +326,59 @@ html, body {
 @media (max-width: 760px) {
   .status { display: none; }
 }
+
+/* ---------- gravação ---------- */
+.botao-rec .ponto-rec { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #ff4d5e; transition: background 0.2s, transform 0.2s; }
+.botao-rec[aria-pressed='true'] { border-color: #ff4d5e; background: rgba(255, 77, 94, 0.14); }
+.botao-rec[aria-pressed='true'] .ponto-rec { background: #ff4d5e; }
+#tocar.gravar { background: #ff4d5e; border-color: #ff4d5e; box-shadow: 0 0 28px rgba(255, 77, 94, 0.4); }
+#tocar.gravar.ativo { background: #f4f4f2; border-color: #f4f4f2; color: var(--preto); box-shadow: none; }
+
+/* miniatura da câmera: pequena, num card no canto (a pessoa nunca ocupa a tela) */
+.camera {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  width: min(150px, 20vw);
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: #000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  animation: entrar 0.5s var(--mola);
+}
+.camera[hidden] { display: none; }
+.camera video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.etiqueta-rec { position: absolute; left: 6px; top: 6px; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 20px; background: rgba(0, 0, 0, 0.6); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.etiqueta-rec i { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+.camera.gravando .etiqueta-rec i { background: #ff4d5e; animation: piscar 1s infinite; }
+.camera.gravando { border-color: #ff4d5e; }
+@keyframes piscar { 50% { opacity: 0.2; } }
+
+.gravacao { width: min(820px, 96vw); }
+.gravacao h2 .selecao { font-size: inherit; }
+.gravacao-corpo { display: flex; gap: 18px; align-items: flex-start; }
+.gravacao-corpo video { width: 44%; max-height: 46vh; border-radius: 14px; background: #000; }
+.gravacao-texto { flex: 1; }
+.gravacao-info { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+.passos-salvar { margin: 0; padding-left: 20px; color: var(--cinza); font-size: 15px; line-height: 1.5; }
+.passos-salvar b { color: var(--texto); }
+.gravacao-botoes { display: flex; justify-content: flex-end; gap: 10px; }
+
+.aviso-flutuante {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--sa-b) + 96px);
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: 80vw;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #151515;
+  border: 1px solid var(--linha);
+  font-size: 16px;
+  animation: entrar 0.4s var(--mola);
+}
+.aviso-flutuante[hidden] { display: none; }
