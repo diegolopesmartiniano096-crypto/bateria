@@ -22,8 +22,8 @@ const motor = new Motor({
   modo: prefs.modo,
   someCom: prefs.someCom,
   someSem: prefs.someSem,
-  bateria: false,
-  mudo: prefs.mudo,
+  metronomo: prefs.somExercicio.metronomo,
+  bateria: prefs.somExercicio.bateria,
   misturar: prefs.misturar,
   fator: 1,
 });
@@ -126,9 +126,19 @@ function voltar() {
   desenharLista();
 }
 
+/** sons do momento: o exercício e o exemplo guardam cada um os seus */
+function somAtual() {
+  return exemploLigado ? prefs.somExemplo : prefs.somExercicio;
+}
+
+function aplicarSom() {
+  const som = somAtual();
+  motor.atualizar({ metronomo: som.metronomo, bateria: som.bateria, fator: exemploLigado ? velocidade : 1 });
+}
+
 async function tocar() {
   if (!exercicio) return;
-  motor.atualizar({ bateria: exemploLigado, fator: exemploLigado ? velocidade : 1 });
+  aplicarSom();
   await motor.iniciar(compassos);
   manterTelaAcesa(true);
   atualizarControles();
@@ -146,13 +156,13 @@ function mudarVista(v: Vista) {
 
 function ligarExemplo(ligar: boolean) {
   exemploLigado = ligar;
-  motor.atualizar({ bateria: ligar, fator: ligar ? velocidade : 1 });
+  aplicarSom();
   if (ligar) mudarVista('kit');
 }
 
 motor.aoParar = () => {
   exemploLigado = false;
-  motor.atualizar({ bateria: false, fator: 1 });
+  aplicarSom();
   manterTelaAcesa(false);
   atualizarControles();
 };
@@ -166,6 +176,9 @@ function mudarBpm(delta: number) {
   atualizarControles();
 }
 
+const MODOS: ModoClique[] = ['todos', '2e4', 'some'];
+const NOMES_MODO: Record<ModoClique, string> = { todos: 'Todos', '2e4': '2 e 4', some: 'Some e volta' };
+
 function atualizarControles() {
   $('#bpm b').textContent = String(motor.opcoes.bpm);
   const tocar = $('#tocar');
@@ -176,15 +189,13 @@ function atualizarControles() {
   $('#velocidades').hidden = !exemploLigado;
   $$('[data-fator]').forEach((b) => b.classList.toggle('ativo', Number(b.dataset.fator) === velocidade));
   $$('.pilula[data-vista]').forEach((b) => b.classList.toggle('ativo', b.dataset.vista === vista));
-  $$('.modo').forEach((b) => {
-    const ativo = b.dataset.modo === motor.opcoes.modo;
-    b.classList.toggle('ativo', ativo);
-    b.setAttribute('aria-checked', String(ativo));
-  });
-  const mudo = $('#mudo');
-  mudo.classList.toggle('ativo', prefs.mudo);
-  mudo.setAttribute('aria-pressed', String(prefs.mudo));
-  mudo.textContent = prefs.mudo ? 'Sem som: ligado' : 'Sem som';
+  $('#modo span').textContent = NOMES_MODO[motor.opcoes.modo];
+  const som = somAtual();
+  for (const [id, ligado] of [['#som-metronomo', som.metronomo], ['#som-bateria', som.bateria]] as const) {
+    const b = $(id);
+    b.classList.toggle('ativo', ligado);
+    b.setAttribute('aria-pressed', String(ligado));
+  }
   $('#ajuste-ms').textContent = `${prefs.ajusteMs > 0 ? '+' : ''}${prefs.ajusteMs} ms`;
   $('#some-com').textContent = String(prefs.someCom);
   $('#some-sem').textContent = String(prefs.someSem);
@@ -254,22 +265,22 @@ $$('[data-fator]').forEach(
     }),
 );
 $$('.pilula[data-vista]').forEach((b) => (b.onclick = () => mudarVista(b.dataset.vista as Vista)));
-$('#mudo').onclick = () => {
-  prefs.mudo = !prefs.mudo;
-  motor.atualizar({ mudo: prefs.mudo });
+function alternarSom(qual: 'metronomo' | 'bateria') {
+  const som = somAtual();
+  som[qual] = !som[qual];
+  aplicarSom(); // vale na hora, mesmo no meio do compasso
+  salvarPreferencias(prefs);
+  atualizarControles();
+}
+$('#som-metronomo').onclick = () => alternarSom('metronomo');
+$('#som-bateria').onclick = () => alternarSom('bateria');
+$$('.botao-bpm').forEach((b) => (b.onclick = () => mudarBpm(Number(b.dataset.bpm))));
+$('#modo').onclick = () => {
+  prefs.modo = MODOS[(MODOS.indexOf(prefs.modo) + 1) % MODOS.length];
+  motor.atualizar({ modo: prefs.modo });
   salvarPreferencias(prefs);
   atualizarControles();
 };
-$$('.botao-bpm').forEach((b) => (b.onclick = () => mudarBpm(Number(b.dataset.bpm))));
-$$('.modo').forEach(
-  (b) =>
-    (b.onclick = () => {
-      prefs.modo = b.dataset.modo as ModoClique;
-      motor.atualizar({ modo: prefs.modo });
-      salvarPreferencias(prefs);
-      atualizarControles();
-    }),
-);
 
 const dialogo = $<HTMLDialogElement>('#ajustes');
 $('#abrir-ajustes').onclick = () => {

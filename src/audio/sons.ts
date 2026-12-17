@@ -51,11 +51,17 @@ export class Sons {
     return f;
   }
 
-  clique(t: number, forte: boolean, volume = 1) {
+  /** clique do metrônomo, ligado a uma saída própria (para ligar/desligar na hora) */
+  clique(t: number, forte: boolean, saida: AudioNode) {
     const o = this.ctx.createOscillator();
     o.type = 'square';
     o.frequency.value = forte ? 2000 : 1300;
-    const f = this.filtro('bandpass', forte ? 2000 : 1300, 4, this.env(t, (forte ? 0.5 : 0.32) * volume, 0.04));
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(forte ? 0.5 : 0.32, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    g.connect(saida);
+    const f = this.filtro('bandpass', forte ? 2000 : 1300, 4, g);
     o.connect(f);
     o.start(t);
     o.stop(t + 0.06);

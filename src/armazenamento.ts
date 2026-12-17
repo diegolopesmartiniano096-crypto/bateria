@@ -1,6 +1,11 @@
 // Preferências salvas no aparelho (localStorage).
 import type { ModoClique } from './audio/motor';
 
+export interface Som {
+  metronomo: boolean;
+  bateria: boolean;
+}
+
 export interface Preferencias {
   modo: ModoClique;
   someCom: number;
@@ -8,7 +13,10 @@ export interface Preferencias {
   /** ms: positivo atrasa a imagem, negativo adianta */
   ajusteMs: number;
   misturar: boolean;
-  mudo: boolean;
+  /** sons ligados durante o exercício */
+  somExercicio: Som;
+  /** sons ligados durante o exemplo */
+  somExemplo: Som;
   bpm: Record<string, number>;
   categoria: string | null;
 }
@@ -21,7 +29,8 @@ const PADRAO: Preferencias = {
   someSem: 1,
   ajusteMs: 0,
   misturar: false,
-  mudo: false,
+  somExercicio: { metronomo: true, bateria: false },
+  somExemplo: { metronomo: true, bateria: true },
   bpm: {},
   categoria: null,
 };

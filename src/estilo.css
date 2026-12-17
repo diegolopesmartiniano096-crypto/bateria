@@ -251,9 +251,15 @@ html, body {
 .botao-principal#tocar { min-width: 150px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
 .icone-tocar { width: 0; height: 0; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
 #tocar.ativo .icone-tocar { width: 15px; height: 15px; border: 0; background: currentColor; border-radius: 3px; }
-.modos { display: flex; gap: 6px; margin-left: auto; }
-.modo { padding: 0 14px; font-size: 17px; }
-.botao-mudo.ativo { border-color: #ff4d5e; background: rgba(255, 77, 94, 0.14); }
+.botao-modo { margin-left: auto; display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 132px; }
+.botao-modo small { font-size: 11px; font-weight: 600; color: var(--cinza); text-transform: uppercase; letter-spacing: 0.08em; }
+.botao-modo span { font-size: 17px; }
+.sons { display: flex; gap: 6px; }
+/* som desligado: apagado e riscado; ligado: azul */
+.som { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--cinza); position: relative; }
+.som:not(.ativo) svg { opacity: 0.5; }
+.som:not(.ativo)::after { content: ''; position: absolute; left: 12px; top: 50%; width: 26px; height: 2px; background: #ff4d5e; transform: rotate(-40deg); border-radius: 2px; }
+.som.ativo { border-color: var(--azul); color: #fff; background: rgba(77, 135, 253, 0.16); }
 
 /* ---------- ajustes ---------- */
 .ajustes {
@@ -313,7 +319,8 @@ html, body {
   .bpm-valor b { font-size: 34px; }
   .botao { font-size: 16px; padding: 0 14px; }
   .botao-bpm { min-width: 48px; padding: 0 8px; }
-  .modo { padding: 0 12px; font-size: 15px; }
+  .som { padding: 0 10px; }
+  .botao-modo { min-width: 116px; }
   .marca { font-size: 38px; }
 }
 @media (max-width: 760px) {

@@ -66,12 +66,19 @@
           <span class="icone-tocar" aria-hidden="true"></span><span class="rotulo">Tocar</span>
         </button>
         <button id="exemplo" class="botao botao-secundario">Ouvir exemplo</button>
-        <div id="modos" class="modos" role="radiogroup" aria-label="Clique">
-          <button class="botao modo" data-modo="todos" role="radio">Todos</button>
-          <button class="botao modo" data-modo="2e4" role="radio">2 e 4</button>
-          <button class="botao modo" data-modo="some" role="radio">Some e volta</button>
+        <button id="modo" class="botao botao-secundario botao-modo" aria-label="Modo do clique">
+          <small>Clique</small><span>Todos</span>
+        </button>
+        <div class="sons" role="group" aria-label="Sons">
+          <button id="som-metronomo" class="botao som" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15l5-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Metrônomo</span>
+          </button>
+          <button id="som-bateria" class="botao som" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><ellipse cx="12" cy="9" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 2l-3 6M19 3l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Bateria</span>
+          </button>
         </div>
-        <button id="mudo" class="botao botao-secundario botao-mudo" aria-pressed="false">Sem som</button>
       </footer>
     </main>
 

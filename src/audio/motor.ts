@@ -13,10 +13,10 @@ export interface OpcoesMotor {
   someCom: number;
   /** "some e volta": compassos em silêncio */
   someSem: number;
-  /** tocar as notas do exercício (ouvir exemplo) */
+  /** ouvir o som do metrônomo */
+  metronomo: boolean;
+  /** ouvir o som da bateria tocando o exercício */
   bateria: boolean;
-  /** modo sem som: só visual */
-  mudo: boolean;
   /** misturar com outros apps (Spotify) em vez de interromper */
   misturar: boolean;
   /** velocidade (1 = normal, 0.5 = metade): usado para ver o exemplo devagar */
@@ -61,6 +61,10 @@ function criarTicker(cb: () => void): { parar: () => void } {
 export class Motor {
   ctx: AudioContext | null = null;
   private sessao: GainNode | null = null;
+  // três saídas separadas: dá para ligar e desligar cada som na hora
+  private busClique: GainNode | null = null;
+  private busBateria: GainNode | null = null;
+  private busContagem: GainNode | null = null;
   private sons: Sons | null = null;
   private ticker: { parar: () => void } | null = null;
   private compassos: CompassoPronto[] = [];
@@ -106,10 +110,19 @@ export class Motor {
     Object.assign(this.opcoes, parcial);
     this.opcoes.bpm = Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(this.opcoes.bpm)));
     if (parcial.misturar !== undefined && parcial.misturar !== antes) this.aplicarSessaoDeAudio();
-    if (this.sessao && this.ctx) {
-      // mudo vale na hora (o que já foi agendado também silencia)
-      this.sessao.gain.setTargetAtTime(this.opcoes.mudo ? 0 : 1, this.ctx.currentTime, 0.01);
-    }
+    this.aplicarVolumes();
+  }
+
+  /** liga/desliga metrônomo e bateria na hora (até o que já foi agendado) */
+  private aplicarVolumes() {
+    const ctx = this.ctx;
+    if (!ctx || !this.busClique || !this.busBateria || !this.busContagem) return;
+    const { metronomo, bateria } = this.opcoes;
+    const t = ctx.currentTime;
+    this.busClique.gain.setTargetAtTime(metronomo ? 1 : 0, t, 0.008);
+    this.busBateria.gain.setTargetAtTime(bateria ? 1 : 0, t, 0.008);
+    // a contagem toca se houver algum som ligado
+    this.busContagem.gain.setTargetAtTime(metronomo || bateria ? 1 : 0, t, 0.008);
   }
 
   async iniciar(compassos: CompassoPronto[]) {
@@ -118,9 +131,18 @@ export class Motor {
     this.pararSom();
     this.compassos = compassos;
     this.sessao = ctx.createGain();
-    this.sessao.gain.value = this.opcoes.mudo ? 0 : 1;
     this.sessao.connect(ctx.destination);
-    this.sons = new Sons(ctx, this.sessao);
+    const bus = () => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(this.sessao!);
+      return g;
+    };
+    this.busClique = bus();
+    this.busBateria = bus();
+    this.busContagem = bus();
+    this.aplicarVolumes();
+    this.sons = new Sons(ctx, this.busBateria);
     this.agenda = [];
     this.proximoInicio = ctx.currentTime + 0.12;
     this.proximoIndice = -1;
@@ -147,6 +169,7 @@ export class Motor {
       setTimeout(() => g.disconnect(), 120);
     }
     this.sessao = null;
+    this.busClique = this.busBateria = this.busContagem = null;
     this.sons = null;
   }
 
@@ -173,22 +196,22 @@ export class Motor {
 
   private agendarCompasso(inicio: number, indice: number) {
     const sons = this.sons;
-    if (!sons) return;
+    if (!sons || !this.busClique || !this.busContagem) return;
     const spt = 60 / (this.opcoes.bpm * this.opcoes.fator);
-    const { modo, bateria } = this.opcoes;
+    const { modo } = this.opcoes;
 
-    // clique
+    // clique (sempre agendado; a saída liga/desliga o som)
     if (indice < 0) {
-      for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) sons.clique(inicio + t * spt, t === 0);
+      for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) sons.clique(inicio + t * spt, t === 0, this.busContagem);
     } else if (!this.cliqueSilencioso(indice)) {
       for (let t = 0; t < TEMPOS_POR_COMPASSO; t++) {
         if (modo === '2e4' && t % 2 === 0) continue;
-        sons.clique(inicio + t * spt, t === 0 && modo !== '2e4');
+        sons.clique(inicio + t * spt, t === 0 && modo !== '2e4', this.busClique);
       }
     }
 
-    // notas do exercício (ouvir exemplo)
-    if (bateria && indice >= 0 && this.compassos.length) {
+    // notas do exercício tocadas pela bateria
+    if (indice >= 0 && this.compassos.length) {
       const c = this.compassos[indice % this.compassos.length];
       for (const p of c.passos) {
         const t = inicio + p.posicao * spt;
