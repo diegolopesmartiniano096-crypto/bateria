@@ -426,3 +426,5 @@ html, body {
 .campo { font: 500 17px Inter, system-ui, sans-serif; color: var(--texto); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--linha); border-radius: 12px; min-height: 50px; padding: 0 14px; -webkit-user-select: text; user-select: text; }
 .campo:focus { outline: none; border-color: var(--azul); }
 .cartao-musica .tag[hidden] { display: none; }
+.lista-topo .abre-ajustes { margin-left: auto; flex-shrink: 0; }
+.link-ajustes { font: inherit; font-weight: 700; color: var(--azul); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

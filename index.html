@@ -20,6 +20,7 @@
       <header class="lista-topo">
         <h1 class="marca"><span class="serifa">Bateria</span></h1>
         <nav id="categorias" class="categorias" aria-label="Categorias"></nav>
+        <button class="botao botao-icone abre-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
       </header>
       <section id="exercicios" class="exercicios" aria-label="Exercícios"></section>
     </main>
@@ -45,7 +46,7 @@
         <div class="musica-lado">
           <div id="mus-sem-spotify" class="mus-sem-spotify">
             <p>Conecte sua conta para tocar, pausar e repetir trechos sem sair do app. <small>Precisa de Spotify Premium.</small></p>
-            <p id="mus-sem-id" class="mus-dica">Antes, cole o <b>Client ID</b> do Spotify em <b>Ajustes</b>.</p>
+            <p id="mus-sem-id" class="mus-dica">Antes, cole o <b>Client ID</b> do Spotify em <button class="link-ajustes abre-ajustes">Ajustes</button>.</p>
           </div>
           <div id="mus-player" class="mus-player" hidden>
             <p id="mus-status" class="status"></p>
@@ -93,7 +94,7 @@
         <button id="modo-gravar" class="botao botao-icone botao-rec" aria-label="Gravar meu treino" aria-pressed="false">
           <span class="ponto-rec" aria-hidden="true"></span>
         </button>
-        <button id="abrir-ajustes" class="botao botao-icone" aria-label="Ajustes">
+        <button id="abrir-ajustes" class="botao botao-icone abre-ajustes" aria-label="Ajustes">
           <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
         </button>
       </header>

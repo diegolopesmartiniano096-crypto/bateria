@@ -501,12 +501,13 @@ $('#modo').onclick = () => {
 };
 
 const dialogo = $<HTMLDialogElement>('#ajustes');
-$('#abrir-ajustes').onclick = () => {
+const abrirAjustes = () => {
   $('#aviso-tela').hidden = telaAcesaDisponivel();
   $('#spotify-retorno').textContent = spotify.enderecoRetorno();
   $<HTMLInputElement>('#spotify-id').value = spotify.clientId();
   dialogo.showModal();
 };
+document.querySelectorAll<HTMLElement>('.abre-ajustes').forEach((b) => (b.onclick = abrirAjustes));
 $<HTMLInputElement>('#spotify-id').onchange = (e) => spotify.definirClientId((e.target as HTMLInputElement).value);
 $('#copiar-retorno').onclick = async () => {
   try {
